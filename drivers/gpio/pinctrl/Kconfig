@@ -83,6 +83,13 @@ config AMLOGIC_PINCTRL_MESON_T5M
 	  T5M pinctrl can work.
 	  otherwise T5M pinctrl can't work
 
+config AMLOGIC_PINCTRL_MESON_GXL
+	tristate "Meson GXL Soc pinctrl driver"
+	default n
+	help
+	  Pinctrl and GPIO driver for the Amlogic GXL
+	  (S905X/S905D/S905W/S805X) SoC family.
+
 config AMLOGIC_PINCTRL_MESON_G12A
 	tristate "Meson G12A Soc pinctrl driver"
 	default n

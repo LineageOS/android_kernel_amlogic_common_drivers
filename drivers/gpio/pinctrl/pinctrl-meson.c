@@ -956,6 +956,7 @@ int meson8_aobus_parse_dt_extra(struct meson_pinctrl *pc)
 
 	return 0;
 }
+EXPORT_SYMBOL(meson8_aobus_parse_dt_extra);
 
 #ifdef CONFIG_AMLOGIC_MODIFY
 /*g12a/b/sm1/tm2/t5/t5d/ like old platform */
