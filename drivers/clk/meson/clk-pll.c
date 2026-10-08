@@ -81,7 +81,10 @@ static unsigned long __pll_params_to_rate(unsigned long parent_rate,
 		parent_rate = parent_rate >> 1;
 
 	rate = (u64)parent_rate * m;
-	if (frac && pll->frac.width > 2) {
+	if (frac && (pll->flags & CLK_MESON_PLL_FRAC_UNSIGNED)) {
+		frac_rate = (u64)parent_rate * frac;
+		rate += DIV_ROUND_UP_ULL(frac_rate, (u32)1 << pll->frac.width);
+	} else if (frac && pll->frac.width > 2) {
 		frac_rate = (u64)parent_rate * frac;
 		if (frac & (1 << (pll->frac.width - 1))) {
 			if (pll->flags & CLK_MESON_PLL_FIXED_FRAC_WEIGHT_PRECISION)
@@ -181,7 +184,9 @@ static unsigned int __pll_params_with_frac(unsigned long rate,
 			return 0;
 	}
 
-	if (pll->flags & CLK_MESON_PLL_FIXED_FRAC_WEIGHT_PRECISION)
+	if (pll->flags & CLK_MESON_PLL_FRAC_UNSIGNED)
+		frac_max = (1 << pll->frac.width);
+	else if (pll->flags & CLK_MESON_PLL_FIXED_FRAC_WEIGHT_PRECISION)
 		frac_max = FIXED_FRAC_WEIGHT_PRECISION;
 	else
 		frac_max = (1 << (pll->frac.width - 2));
@@ -220,7 +225,9 @@ static unsigned int __pll_params_with_frac(unsigned long rate,
 			return 0;
 	}
 
-	if (pll->flags & CLK_MESON_PLL_FIXED_FRAC_WEIGHT_PRECISION)
+	if (pll->flags & CLK_MESON_PLL_FRAC_UNSIGNED)
+		frac_max = (1 << pll->frac.width);
+	else if (pll->flags & CLK_MESON_PLL_FIXED_FRAC_WEIGHT_PRECISION)
 		frac_max = FIXED_FRAC_WEIGHT_PRECISION;
 	else
 		frac_max = (1 << (pll->frac.width - 2));
