@@ -4,6 +4,7 @@ ccflags-y += -I$(srctree)/drivers
 
 $(MODULE_NAME)-$(CONFIG_AMLOGIC_PINCTRL_MESON) += pinctrl/pinctrl-meson.o
 $(MODULE_NAME)-$(CONFIG_AMLOGIC_PINCTRL_MESON) += pinctrl/pinctrl-meson-axg-pmx.o
+$(MODULE_NAME)-$(CONFIG_AMLOGIC_PINCTRL_MESON) += pinctrl/pinctrl-meson8-pmx.o
 
 S4_MODULE_NAME = amlogic-pinctrl-soc-s4
 obj-$(CONFIG_AMLOGIC_PINCTRL_MESON_S4) += $(S4_MODULE_NAME).o
@@ -60,6 +61,13 @@ $(T5M_MODULE_NAME)-y += pinctrl/pinctrl-meson-t5m.o
 PR_FMT_T5M = $(subst amlogic-,,$(T5M_MODULE_NAME))
 PR_FMT_DEFINE_T5M="-Dpr_fmt(fmt)= \"[$(PR_FMT_T5M)]: \" fmt"
 CFLAGS_pinctrl-meson-t5m.o += $(PR_FMT_DEFINE_T5M)
+
+GXL_MODULE_NAME = amlogic-pinctrl-soc-gxl
+obj-$(CONFIG_AMLOGIC_PINCTRL_MESON_GXL) += $(GXL_MODULE_NAME).o
+$(GXL_MODULE_NAME)-y += pinctrl/pinctrl-meson-gxl.o
+PR_FMT_GXL = $(subst amlogic-,,$(GXL_MODULE_NAME))
+PR_FMT_DEFINE_GXL="-Dpr_fmt(fmt)= \"[$(PR_FMT_GXL)]: \" fmt"
+CFLAGS_pinctrl-meson-gxl.o += $(PR_FMT_DEFINE_GXL)
 
 G12A_MODULE_NAME = amlogic-pinctrl-soc-g12a
 obj-$(CONFIG_AMLOGIC_PINCTRL_MESON_G12A) += $(G12A_MODULE_NAME).o
