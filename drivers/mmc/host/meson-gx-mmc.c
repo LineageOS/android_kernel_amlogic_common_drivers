@@ -3610,13 +3610,51 @@ static int mmc_intf3_win_tuning(struct mmc_host *mmc, u32 opcode)
 	return ret;
 }
 
+static int meson_mmc_gx_resampling_tuning(struct mmc_host *mmc, u32 opcode)
+{
+	struct meson_host *host = mmc_priv(mmc);
+	unsigned int val, dly, max_dly, i;
+	int ret;
+
+	max_dly = DIV_ROUND_UP(clk_get_rate(host->mux[1]),
+			       clk_get_rate(host->mmc_clk));
+
+	val = readl(host->regs + host->data->adjust);
+	val |= ADJUST_ADJ_EN;
+	writel(val, host->regs + host->data->adjust);
+
+	if (mmc_doing_retune(mmc))
+		dly = FIELD_GET(ADJUST_ADJ_DELAY_MASK, val) + 1;
+	else
+		dly = 0;
+
+	for (i = 0; i < max_dly; i++) {
+		val &= ~ADJUST_ADJ_DELAY_MASK;
+		val |= FIELD_PREP(ADJUST_ADJ_DELAY_MASK, (dly + i) % max_dly);
+		writel(val, host->regs + host->data->adjust);
+
+		ret = mmc_send_tuning(mmc, opcode, NULL);
+		if (!ret) {
+			dev_dbg(mmc_dev(mmc), "resampling delay: %u\n",
+				(dly + i) % max_dly);
+			return 0;
+		}
+	}
+
+	val &= ~(ADJUST_ADJ_EN | ADJUST_ADJ_DELAY_MASK);
+	writel(val, host->regs + host->data->adjust);
+	return -EIO;
+}
+
 static int meson_mmc_execute_tuning(struct mmc_host *mmc, u32 opcode)
 {
 	struct meson_host *host = mmc_priv(mmc);
 	int err = 0;
 
 	host->is_tuning = 1;
-	if (host->use_intf3_tuning)
+	if (host->data->adjust == SD_EMMC_ADJUST)
+		err = meson_mmc_gx_resampling_tuning(mmc, opcode);
+	else if (host->use_intf3_tuning)
 		err = mmc_intf3_win_tuning(mmc, opcode);
 	else
 		err = meson_mmc_fixadj_tuning(mmc, opcode);
