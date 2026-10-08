@@ -89,6 +89,15 @@ PR_FMT_T5M = $(subst amlogic-,,$(T5M_MODULE_NAME))
 PR_FMT_DEFINE_T5M="-Dpr_fmt(fmt)= \"[$(PR_FMT_T5M)]: \" fmt"
 CFLAGS_t5m.o += $(PR_FMT_DEFINE_T5M)
 
+GXL_MODULE_NAME = amlogic-clk-soc-gxl
+obj-$(CONFIG_AMLOGIC_COMMON_CLK_GXL) += $(GXL_MODULE_NAME).o
+$(GXL_MODULE_NAME)-y += gxbb.o gxbb-aoclk.o gxbb-main.o
+PR_FMT_GXL = $(subst amlogic-,,$(GXL_MODULE_NAME))
+PR_FMT_DEFINE_GXL="-Dpr_fmt(fmt)= \"[$(PR_FMT_GXL)]: \" fmt"
+CFLAGS_gxbb.o += $(PR_FMT_DEFINE_GXL)
+CFLAGS_gxbb-aoclk.o += $(PR_FMT_DEFINE_GXL)
+CFLAGS_gxbb-main.o += $(PR_FMT_DEFINE_GXL)
+
 G12A_MODULE_NAME = amlogic-clk-soc-g12a
 obj-$(CONFIG_AMLOGIC_COMMON_CLK_G12A) += $(G12A_MODULE_NAME).o
 $(G12A_MODULE_NAME)-y += g12a.o g12a-aoclk.o g12a-main.o
