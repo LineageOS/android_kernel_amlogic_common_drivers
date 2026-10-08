@@ -4,7 +4,7 @@
  */
 
 #include <dt-bindings/interrupt-controller/arm-gic.h>
-#include <dt-bindings/clock/gxbb-clkc.h>
+#include <dt-bindings/clock/amlogic,gxl-clkc.h>
 #include <dt-bindings/clock/gxbb-aoclkc.h>
 #include <dt-bindings/reset/amlogic,meson-gxbb-reset.h>
 #include <dt-bindings/reset/gxbb-aoclkc.h>
@@ -409,6 +409,72 @@
 		}; /* end of apb */
 	}; /* end of soc */
 
+	sd_emmc_c: emmc@d0074000 {
+		status = "disabled";
+		compatible = "amlogic,meson-gxl-mmc";
+		reg = <0x0 0xd0074000 0x0 0x800>,
+		      <0x0 0xc883c25c 0x0 0x4>,
+		      <0x0 0xc88344cc 0x0 0x4>;
+		interrupts = <GIC_SPI 218 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&clkc CLKID_SD_EMMC_C>,
+			 <&clkc CLKID_SD_EMMC_C_CLK0_SEL>,
+			 <&clkc CLKID_SD_EMMC_C_CLK0>,
+			 <&xtal>,
+			 <&clkc CLKID_FCLK_DIV2>,
+			 <&clkc CLKID_FCLK_DIV5>;
+		clock-names = "core", "mux0", "mux1",
+			      "clkin0", "clkin1", "clkin2";
+		resets = <&reset RESET_SD_EMMC_C>;
+		card_type = <1>;
+		mmc_debug_flag;
+		no-sdio;
+		no-sd;
+	};
+
+	sd_emmc_b: sd@d0072000 {
+		status = "disabled";
+		compatible = "amlogic,meson-gxl-mmc";
+		reg = <0x0 0xd0072000 0x0 0x800>,
+		      <0x0 0xc883c264 0x0 0x4>,
+		      <0x0 0xc88344c8 0x0 0x4>;
+		interrupts = <GIC_SPI 217 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&clkc CLKID_SD_EMMC_B>,
+			 <&clkc CLKID_SD_EMMC_B_CLK0_SEL>,
+			 <&clkc CLKID_SD_EMMC_B_CLK0>,
+			 <&xtal>,
+			 <&clkc CLKID_FCLK_DIV2>,
+			 <&clkc CLKID_FCLK_DIV2>;
+		clock-names = "core", "mux0", "mux1",
+			      "clkin0", "clkin1", "clkin2";
+		resets = <&reset RESET_SD_EMMC_B>;
+		card_type = <5>;
+		mmc_debug_flag;
+		no-sdio;
+		no-mmc;
+	};
+
+	sd_emmc_a: sdio@d0070000 {
+		status = "disabled";
+		compatible = "amlogic,meson-gxl-mmc";
+		reg = <0x0 0xd0070000 0x0 0x800>,
+		      <0x0 0xc883c264 0x0 0x4>,
+		      <0x0 0xc88344c4 0x0 0x4>;
+		interrupts = <GIC_SPI 216 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&clkc CLKID_SD_EMMC_A>,
+			 <&clkc CLKID_SD_EMMC_A_CLK0_SEL>,
+			 <&clkc CLKID_SD_EMMC_A_CLK0>,
+			 <&xtal>,
+			 <&clkc CLKID_FCLK_DIV2>,
+			 <&clkc CLKID_FCLK_DIV2>;
+		clock-names = "core", "mux0", "mux1",
+			      "clkin0", "clkin1", "clkin2";
+		resets = <&reset RESET_SD_EMMC_A>;
+		card_type = <3>;
+		mmc_debug_flag;
+		no-mmc;
+		no-sd;
+	};
+
 	cpu_ver_name {
 		compatible = "amlogic, cpu-major-id-gxl";
 	};
@@ -482,6 +548,104 @@
 				"uart_rts_c";
 			function = "uart_c";
 			bias-disable;
+		};
+	};
+
+	emmc_pins: emmc {
+		mux-0 {
+			groups = "emmc_nand_d07",
+				"emmc_cmd";
+			function = "emmc";
+			bias-pull-up;
+		};
+
+		mux-1 {
+			groups = "emmc_clk";
+			function = "emmc";
+			bias-disable;
+		};
+	};
+
+	emmc_ds_pins: emmc-ds {
+		mux {
+			groups = "emmc_ds";
+			function = "emmc";
+			bias-pull-down;
+		};
+	};
+
+	emmc_clk_gate_pins: emmc_clk_gate {
+		mux {
+			groups = "BOOT_8";
+			function = "gpio_periphs";
+			bias-pull-down;
+		};
+	};
+
+	sdcard_pins: sdcard {
+		mux-0 {
+			groups = "sdcard_d0",
+				"sdcard_d1",
+				"sdcard_d2",
+				"sdcard_d3",
+				"sdcard_cmd";
+			function = "sdcard";
+			bias-pull-up;
+		};
+
+		mux-1 {
+			groups = "sdcard_clk";
+			function = "sdcard";
+			bias-disable;
+		};
+	};
+
+	sd_1bit_pins: sd_1bit {
+		mux-0 {
+			groups = "sdcard_d0",
+				"sdcard_cmd";
+			function = "sdcard";
+			bias-pull-up;
+		};
+
+		mux-1 {
+			groups = "sdcard_clk";
+			function = "sdcard";
+			bias-disable;
+		};
+	};
+
+	sdcard_clk_gate_pins: sdcard_clk_gate {
+		mux {
+			groups = "CARD_2";
+			function = "gpio_periphs";
+			bias-pull-down;
+		};
+	};
+
+	sdio_pins: sdio {
+		mux-0 {
+			groups = "sdio_d0",
+				"sdio_d1",
+				"sdio_d2",
+				"sdio_d3",
+				"sdio_cmd";
+			function = "sdio";
+			bias-pull-up;
+		};
+
+		mux-1 {
+			groups = "sdio_clk";
+			function = "sdio";
+			bias-disable;
+		};
+	};
+
+	sdio_clk_gate_pins: sdio_clk_gate {
+		mux {
+			groups = "GPIOX_4";
+			function = "gpio_periphs";
+			bias-pull-down;
 		};
 	};
 }; /* end of pinctrl_periphs */
