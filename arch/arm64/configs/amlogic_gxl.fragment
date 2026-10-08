@@ -1,0 +1,4 @@
+## GXL (S905X/S905D/S905W/S805X) clock and pinctrl drivers, built in like the
+## G12A ones from amlogic_upgrade_u.defconfig.
+CONFIG_AMLOGIC_COMMON_CLK_GXL=y
+CONFIG_AMLOGIC_PINCTRL_MESON_GXL=y
