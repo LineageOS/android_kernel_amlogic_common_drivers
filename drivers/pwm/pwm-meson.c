@@ -724,6 +724,18 @@ static struct meson_pwm_data pwm_gxbb_ao_data __refdata = {
 #endif
 };
 
+#ifdef CONFIG_AMLOGIC_MODIFY
+static char *pwm_gxl_ee_parent_names[] __refdata = {
+	"xtal", "vid_pll", "fclk_div4", "fclk_div3"
+};
+
+static struct meson_pwm_data pwm_gxl_ee_data __refdata = {
+	.parent_names = pwm_gxl_ee_parent_names,
+	.num_parents = ARRAY_SIZE(pwm_gxl_ee_parent_names),
+	.double_channel = true,
+};
+#endif
+
 static char *pwm_axg_ee_parent_names[] __refdata = {
 	"xtal", "fclk_div5", "fclk_div4", "fclk_div3"
 };
@@ -833,6 +845,12 @@ static const struct of_device_id meson_pwm_matches[] = {
 		.compatible = "amlogic,meson-gxbb-ao-pwm",
 		.data = &pwm_gxbb_ao_data
 	},
+#ifdef CONFIG_AMLOGIC_MODIFY
+	{
+		.compatible = "amlogic,meson-gxl-ee-pwm",
+		.data = &pwm_gxl_ee_data
+	},
+#endif
 	{
 		.compatible = "amlogic,meson-axg-ee-pwm",
 		.data = &pwm_axg_ee_data
