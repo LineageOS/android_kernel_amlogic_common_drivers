@@ -121,3 +121,19 @@
 &amhdmitx {
 	status = "okay";
 };
+
+&usb2_phy {
+	status = "okay";
+};
+
+&usb3_phy {
+	status = "okay";
+};
+
+&dwc3 {
+	status = "okay";
+};
+
+&dwc2_a {
+	status = "okay";
+};
