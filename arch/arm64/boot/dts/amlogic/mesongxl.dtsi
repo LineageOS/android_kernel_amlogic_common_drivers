@@ -366,6 +366,18 @@
 				status = "disabled";
 			};
 
+			saradc: adc@8680 {
+				compatible = "amlogic,meson-gxl-saradc";
+				reg = <0x0 0x8680 0x0 0x34>;
+				#io-channel-cells = <1>;
+				interrupts = <GIC_SPI 73 IRQ_TYPE_EDGE_RISING>;
+				clocks = <&xtal>,
+					 <&clkc CLKID_SAR_ADC>,
+					 <&clkc CLKID_SAR_ADC_CLK>,
+					 <&clkc CLKID_SAR_ADC_SEL>;
+				clock-names = "clkin", "core", "adc_clk", "adc_sel";
+			};
+
 			pwm_ef: pwm@86c0 {
 				compatible = "amlogic,meson-gxl-ee-pwm";
 				reg = <0x0 0x86c0 0x0 0x20>;
