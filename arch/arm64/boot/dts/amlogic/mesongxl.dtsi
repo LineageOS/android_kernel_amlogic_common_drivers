@@ -15,6 +15,7 @@
 #include <dt-bindings/pwm/pwm.h>
 #include <dt-bindings/pwm/meson.h>
 #include "meson-ir-map.dtsi"
+#include "mesongxl-gpu-mali450.dtsi"
 
 / {
 	cpus:cpus {
