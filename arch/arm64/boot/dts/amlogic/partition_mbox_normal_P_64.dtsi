@@ -7,8 +7,6 @@
  *
  */
 
-#include "firmware_normal.dtsi"
-
 / {
     partitions: partitions{
 		parts = <17>;
