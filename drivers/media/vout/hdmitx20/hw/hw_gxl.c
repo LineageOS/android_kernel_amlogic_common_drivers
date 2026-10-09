@@ -4,6 +4,7 @@
  */
 
 #include <linux/printk.h>
+#include <linux/pinctrl/devinfo.h>
 #include "common.h"
 #include "mach_reg.h"
 
@@ -44,6 +45,7 @@
 int hdmitx_hpd_hw_op_gxl(enum hpd_op cmd)
 {
 	int ret = 0;
+	struct hdmitx_dev *hdev = get_hdmitx_device();
 
 	switch (cmd) {
 	case HPD_INIT_DISABLE_PULLUP:
@@ -53,12 +55,18 @@ int hdmitx_hpd_hw_op_gxl(enum hpd_op cmd)
 			      ((0xa << 12) | (0xa0 << 0)));
 		break;
 	case HPD_IS_HPD_MUXED:
+		ret = 1;
 		break;
 	case HPD_MUX_HPD:
+		if (hdev->pdev && hdev->pdev->pins &&
+		    !IS_ERR_OR_NULL(hdev->pinctrl_default))
+			pinctrl_select_state(hdev->pdev->pins->p,
+					     hdev->pinctrl_default);
 		break;
 	case HPD_UNMUX_HPD:
 		break;
 	case HPD_READ_HPD_GPIO:
+		ret = read_hpd_gpio_gxl();
 		break;
 	default:
 		HDMITX_INFO("error hpd cmd %d\n", cmd);
@@ -69,7 +77,7 @@ int hdmitx_hpd_hw_op_gxl(enum hpd_op cmd)
 
 int read_hpd_gpio_gxl(void)
 {
-	return 1;
+	return !!(hdmitx_rd_reg(HDMITX_TOP_STAT0) & (1 << 0));
 }
 
 int hdmitx_ddc_hw_op_gxl(enum ddc_op cmd)
