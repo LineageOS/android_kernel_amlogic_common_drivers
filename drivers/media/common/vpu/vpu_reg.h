@@ -68,6 +68,12 @@
 #define RESET6_LEVEL                 0x0426
 #define RESET7_LEVEL                 0x0427
 
+#define RESET0_LEVEL_GXL             0x1120
+#define RESET1_LEVEL_GXL             0x1121
+#define RESET2_LEVEL_GXL             0x1122
+#define RESET4_LEVEL_GXL             0x1124
+#define RESET7_LEVEL_GXL             0x1127
+
 /* vpu clk gate */
 /* vcbus */
 #define VPU_CLK_GATE                 0x2723

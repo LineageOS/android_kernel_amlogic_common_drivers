@@ -45,6 +45,15 @@ static struct fclk_div_s fclk_div_table_g12a[] = {
 	{FCLK_DIV7,    3,    7},
 	{FCLK_DIV_MAX, 8,    1},
 };
+
+static struct fclk_div_s fclk_div_table_gxl[] = {
+	/* id,         mux,  div */
+	{FCLK_DIV4,    0,    4},
+	{FCLK_DIV3,    1,    3},
+	{FCLK_DIV5,    2,    5},
+	{FCLK_DIV7,    3,    7},
+	{FCLK_DIV_MAX, 8,    1},
+};
 #endif
 
 static struct vpu_clk_s vpu_clk_suspend = {
@@ -530,6 +539,55 @@ static struct vpu_ctrl_s vpu_clk_gate_g12a[] = {
 	{VPU_VENCL,         VPU_CLK_GATE,         1,   4,   2},
 	{VPU_VENCI,         VPU_CLK_GATE,         1,  10,   2},
 	{VPU_MAX,           VPU_REG_END,          0,   0,   0},
+};
+
+static struct vpu_ctrl_s vpu_mem_pd_gxl[] = {
+	/* vpu module,      reg,                  val,  bit, len */
+	{VPU_VIU_OSD1,      HHI_VPU_MEM_PD_REG0,  0x3,  0,   2},
+	{VPU_VIU_OSD2,      HHI_VPU_MEM_PD_REG0,  0x3,  2,   2},
+	{VPU_VIU_VD1,       HHI_VPU_MEM_PD_REG0,  0x3,  4,   2},
+	{VPU_VIU_VD2,       HHI_VPU_MEM_PD_REG0,  0x3,  6,   2},
+	{VPU_VIU_CHROMA,    HHI_VPU_MEM_PD_REG0,  0x3,  8,   2},
+	{VPU_VIU_OFIFO,     HHI_VPU_MEM_PD_REG0,  0x3, 10,   2},
+	{VPU_VIU_SCALE,     HHI_VPU_MEM_PD_REG0,  0x3, 12,   2},
+	{VPU_VIU_OSD_SCALE, HHI_VPU_MEM_PD_REG0,  0x3, 14,   2},
+	{VPU_VIU_VDIN0,     HHI_VPU_MEM_PD_REG0,  0x3, 16,   2},
+	{VPU_VIU_VDIN1,     HHI_VPU_MEM_PD_REG0,  0x3, 18,   2},
+	{VPU_DI_PRE,        HHI_VPU_MEM_PD_REG0,  0x3, 26,   2},
+	{VPU_DI_POST,       HHI_VPU_MEM_PD_REG0,  0x3, 28,   2},
+	{VPU_SHARP,         HHI_VPU_MEM_PD_REG0,  0x3, 30,   2},
+	{VPU_VPU_ARB,       HHI_VPU_MEM_PD_REG1,  0x3, 14,   2},
+	{VPU_AFBC_DEC,      HHI_VPU_MEM_PD_REG1,  0x3, 16,   2},
+	{VPU_VENCP,         HHI_VPU_MEM_PD_REG1,  0x3, 20,   2},
+	{VPU_VENCL,         HHI_VPU_MEM_PD_REG1,  0x3, 22,   2},
+	{VPU_VENCI,         HHI_VPU_MEM_PD_REG1,  0x3, 24,   2},
+	{VPU_VIU_WM,        HHI_VPU_MEM_PD_REG2,  0x3,  0,   2},
+	{VPU_MOD_MAX,       VPU_REG_END,          0,    0,   0},
+};
+
+static struct vpu_ctrl_s vpu_clk_gate_gxl[] = {
+	/* vpu module,      reg,                  val, bit, len */
+	{VPU_VPU_TOP,       VPU_CLK_GATE,         1,   1,   1}, /*vpu_sys_clk*/
+	{VPU_VPU_CLKB,      VPU_CLK_GATE,         1,  16,   2},
+	{VPU_RDMA,          VPU_CLK_GATE,         1,  15,   1}, /*rdma_clk*/
+	{VPU_VLOCK,         VPU_CLK_GATE,         1,  14,   1},
+	{VPU_MISC,          VPU_CLK_GATE,         1,   6,   1}, /*hs,vs intr*/
+	{VPU_VENCP,         VPU_CLK_GATE,         1,   3,   1},
+	{VPU_VENCP,         VPU_CLK_GATE,         1,   0,   1},
+	{VPU_VENCL,         VPU_CLK_GATE,         1,   4,   2},
+	{VPU_VENCI,         VPU_CLK_GATE,         1,  10,   2},
+	{VPU_MAX,           VPU_REG_END,          0,   0,   0},
+};
+
+static struct vpu_reset_s vpu_reset_gxl[] = {
+	/* reg,             mask */
+	{RESET0_LEVEL_GXL, ((1 << 5) | (1 << 10) | (1 << 19) | (1 << 13))},
+	{RESET1_LEVEL_GXL, (1 << 5)},
+	{RESET2_LEVEL_GXL, (1 << 15)},
+	{RESET4_LEVEL_GXL, ((1 << 6) | (1 << 7) | (1 << 13) | (1 << 5) |
+			    (1 << 9) | (1 << 4) | (1 << 12))},
+	{RESET7_LEVEL_GXL, (1 << 7)},
+	{VPU_REG_END, 0},
 };
 
 /* ******************************************************* */
