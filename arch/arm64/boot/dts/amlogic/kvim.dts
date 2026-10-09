@@ -59,6 +59,12 @@
 			no-map;
 		};
 
+		logo_reserved: linux,meson-fb {
+			compatible = "shared-dma-pool";
+			reusable;
+			reg = <0x0 0x3d800000 0x0 0x2400000>;
+		};
+
 		ramoops@0x07400000 {
 			compatible = "ramoops";
 			reg = <0x0 0x07400000 0x0 0x00100000>;
@@ -103,4 +109,15 @@
 	max-frequency = <50000000>;
 	disable-wp;
 	cd-gpios = <&gpio CARD_6 GPIO_ACTIVE_HIGH>;
+};
+
+&fb {
+	status = "okay";
+	memory-region = <&logo_reserved>;
+	mem_size = <0x00800000 0x01800000 0x00100000>;
+	logo_addr = "0x3d800000";
+};
+
+&amhdmitx {
+	status = "okay";
 };
