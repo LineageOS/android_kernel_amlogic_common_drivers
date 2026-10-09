@@ -87,6 +87,13 @@ config AMLOGIC_USB3PHY
           To compile this driver as a module, choose M here: the
           module will be called phy-aml-usb.
 
+config AMLOGIC_USBPHY_GXL
+	bool "Amlogic GXL USB PHY controller Driver"
+	depends on AMLOGIC_USBPHY
+	help
+	  Enable this to support the USB 2.0 PHYs and the USB control
+	  block found on Amlogic GXL SoCs (S905X/S905D/S905W/S805X).
+
 config AMLOGIC_USBPHYC2
 	bool "Amlogic C2 USB PHY controller Driver"
 	depends on AMLOGIC_USBPHY

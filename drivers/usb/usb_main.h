@@ -45,6 +45,22 @@ static inline  int __init amlogic_new_usb3_v3_driver_init(void)
 }
 #endif
 
+#if IS_ENABLED(CONFIG_AMLOGIC_USBPHY_GXL)
+int __init amlogic_new_usb2_driver_init(void);
+int __init amlogic_new_usb3_driver_init(void);
+#else
+static inline  int __init amlogic_new_usb2_driver_init(void)
+{
+	return -1;
+}
+
+static inline  int __init amlogic_new_usb3_driver_init(void)
+{
+	return -1;
+}
+
+#endif
+
 #if IS_ENABLED(CONFIG_AMLOGIC_USBPHYC2)
 int __init amlogic_new_c2_usb2_v2_driver_init(void);
 int __init amlogic_new_c2_usb3_v2_driver_init(void);
