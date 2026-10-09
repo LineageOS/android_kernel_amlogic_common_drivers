@@ -125,6 +125,47 @@
 		reserve_mem_size = <0x00300000>;
 	};
 
+	efuse: efuse {
+		compatible = "amlogic, efuse";
+		read_cmd = <0x82000030>;
+		write_cmd = <0x82000031>;
+		get_max_cmd = <0x82000033>;
+		mem_in_base_cmd = <0x82000020>;
+		mem_out_base_cmd = <0x82000021>;
+		key = <&efusekey>;
+		clocks = <&clkc CLKID_EFUSE>;
+		clock-names = "efuse_clk";
+		status = "disabled";
+	};
+
+	efusekey: efusekey {
+		keynum = <4>;
+		key0 = <&key_0>;
+		key1 = <&key_1>;
+		key2 = <&key_2>;
+		key3 = <&key_3>;
+		key_0: key_0 {
+			keyname = "mac";
+			offset = <0>;
+			size = <6>;
+		};
+		key_1: key_1 {
+			keyname = "mac_bt";
+			offset = <6>;
+			size = <6>;
+		};
+		key_2: key_2 {
+			keyname = "mac_wifi";
+			offset = <12>;
+			size = <6>;
+		};
+		key_3: key_3 {
+			keyname = "usid";
+			offset = <18>;
+			size = <16>;
+		};
+	};
+
 	securitykey {
 		compatible = "aml, securitykey";
 		storage_query = <0x82000060>;
@@ -281,6 +322,99 @@
 				pinctrl-names = "default";
 				pinctrl-0 = <&c_uart_pins>;
 			};
+
+			i2c0: i2c@8500 {
+				compatible = "amlogic,meson-i2c";
+				status = "disabled";
+				reg = <0x0 0x8500 0x0 0x20>;
+				interrupts = <GIC_SPI 21 IRQ_TYPE_EDGE_RISING>,
+					<GIC_SPI 47 IRQ_TYPE_EDGE_RISING>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				clocks = <&clkc CLKID_I2C>;
+				clock-names = "clk_i2c";
+			};
+
+			pwm_ab: pwm@8550 {
+				compatible = "amlogic,meson-gxl-ee-pwm";
+				reg = <0x0 0x8550 0x0 0x20>;
+				#pwm-cells = <3>;
+				clocks = <&xtal>,
+					 <&xtal>,
+					 <&xtal>,
+					 <&xtal>;
+				clock-names = "clkin0",
+					      "clkin1",
+					      "clkin2",
+					      "clkin3";
+				status = "disabled";
+			};
+
+			pwm_cd: pwm@8640 {
+				compatible = "amlogic,meson-gxl-ee-pwm";
+				reg = <0x0 0x8640 0x0 0x20>;
+				#pwm-cells = <3>;
+				clocks = <&xtal>,
+					 <&xtal>,
+					 <&xtal>,
+					 <&xtal>;
+				clock-names = "clkin0",
+					      "clkin1",
+					      "clkin2",
+					      "clkin3";
+				status = "disabled";
+			};
+
+			pwm_ef: pwm@86c0 {
+				compatible = "amlogic,meson-gxl-ee-pwm";
+				reg = <0x0 0x86c0 0x0 0x20>;
+				#pwm-cells = <3>;
+				clocks = <&xtal>,
+					 <&xtal>,
+					 <&xtal>,
+					 <&xtal>;
+				clock-names = "clkin0",
+					      "clkin1",
+					      "clkin2",
+					      "clkin3";
+				status = "disabled";
+			};
+
+			i2c1: i2c@87c0 {
+				compatible = "amlogic,meson-i2c";
+				status = "disabled";
+				reg = <0x0 0x87c0 0x0 0x20>;
+				interrupts = <GIC_SPI 214 IRQ_TYPE_EDGE_RISING>,
+					<GIC_SPI 48 IRQ_TYPE_EDGE_RISING>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				clocks = <&clkc CLKID_I2C>;
+				clock-names = "clk_i2c";
+			};
+
+			i2c2: i2c@87e0 {
+				compatible = "amlogic,meson-i2c";
+				status = "disabled";
+				reg = <0x0 0x87e0 0x0 0x20>;
+				interrupts = <GIC_SPI 215 IRQ_TYPE_EDGE_RISING>,
+					<GIC_SPI 49 IRQ_TYPE_EDGE_RISING>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				clocks = <&clkc CLKID_I2C>;
+				clock-names = "clk_i2c";
+			};
+
+			i2c3: i2c@8d20 {
+				compatible = "amlogic,meson-i2c";
+				status = "disabled";
+				reg = <0x0 0x8d20 0x0 0x20>;
+				interrupts = <GIC_SPI 39 IRQ_TYPE_EDGE_RISING>,
+					<GIC_SPI 50 IRQ_TYPE_EDGE_RISING>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				clocks = <&clkc CLKID_I2C>;
+				clock-names = "clk_i2c";
+			};
 		}; /* end of cbus */
 
 		aobus: aobus@c8100000 {
@@ -332,6 +466,30 @@
 				fifosize = < 64 >;
 				pinctrl-names = "default";
 				pinctrl-0 = <&ao_b_uart_pins>;
+			};
+
+			i2c_AO: i2c@500 {
+				compatible = "amlogic,meson-i2c";
+				status = "disabled";
+				reg = <0x0 0x500 0x0 0x20>;
+				interrupts = <GIC_SPI 195 IRQ_TYPE_EDGE_RISING>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				clocks = <&clkc CLKID_AO_I2C>;
+				clock-names = "clk_i2c";
+				pinctrl-names = "default";
+				pinctrl-0 = <&ao_i2c_master>;
+			};
+
+			pwm_AO_ab: pwm@550 {
+				compatible = "amlogic,meson-gxbb-ao-pwm";
+				reg = <0x0 0x550 0x0 0x20>;
+				#pwm-cells = <3>;
+				clocks = <&xtal>,
+					 <&xtal>;
+				clock-names = "clkin0",
+					      "clkin1";
+				status = "disabled";
 			};
 
 			pinctrl_aobus: pinctrl@14 {
@@ -778,6 +936,31 @@
 				"uart_rts_c";
 			function = "uart_c";
 			bias-disable;
+		};
+	};
+
+	a_i2c_master: a_i2c {
+		mux {
+			groups = "i2c_sck_a",
+				"i2c_sda_a";
+			function = "i2c_a";
+			bias-disable;
+		};
+	};
+
+	b_i2c_master: b_i2c {
+		mux {
+			groups = "i2c_sck_b",
+				"i2c_sda_b";
+			function = "i2c_b";
+			bias-disable;
+		};
+	};
+
+	pwm_e_pins: pwm_e {
+		mux {
+			groups = "pwm_e";
+			function = "pwm_e";
 		};
 	};
 
