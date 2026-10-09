@@ -510,9 +510,47 @@ struct vinfo_s *hdmitx_get_current_vinfo(void *data)
 	return &global_tx_common->hdmitx_vinfo;
 }
 
+static int hdmitx_legacy_set_vmode(enum vmode_e mode)
+{
+	struct hdmitx_common *tx_comm = global_tx_common;
+	const struct hdmi_timing *timing;
+	struct hdmitx_common_state state = {0};
+	enum hdmi_colorspace cs = HDMI_COLORSPACE_YUV444;
+	enum hdmi_color_depth cd = COLORDEPTH_24B;
+
+	timing = hdmitx_mode_match_timing_name(tx_comm->hdmitx_vinfo.name);
+	if (!timing || timing->vic == HDMI_0_UNKNOWN) {
+		HDMITX_ERROR("%s: unknown mode %s\n", __func__,
+			     tx_comm->hdmitx_vinfo.name);
+		return -EINVAL;
+	}
+
+	if (tx_comm->fmt_para.vic != HDMI_0_UNKNOWN) {
+		cs = tx_comm->fmt_para.cs;
+		cd = tx_comm->fmt_para.cd;
+	}
+
+	if (hdmitx_common_build_format_para(tx_comm, &state.para, timing->vic,
+					    tx_comm->frac_rate_policy, cs, cd,
+					    HDMI_QUANTIZATION_RANGE_FULL)) {
+		HDMITX_ERROR("%s: build format para fail for vic %d\n",
+			     __func__, timing->vic);
+		return -EINVAL;
+	}
+
+	state.mode = mode;
+	state.state_sequence_id = tx_comm->tx_hw->hw_sequence_id;
+	tx_comm->ready = 0;
+
+	HDMITX_INFO("%s: vic %d\n", __func__, timing->vic);
+	return hdmitx_common_do_mode_setting(tx_comm, &state, NULL);
+}
+
 static int hdmitx_set_current_vmode(enum vmode_e mode, void *data)
 {
 	if (!(mode & VMODE_INIT_BIT_MASK)) {
+		if (!global_tx_common->drm_hpd_cb.callback)
+			return hdmitx_legacy_set_vmode(mode);
 		HDMITX_INFO("warning, echo /sys/class/display/mode is disabled\n");
 		return -EOPNOTSUPP;
 	} else {
