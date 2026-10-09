@@ -409,6 +409,167 @@
 		}; /* end of apb */
 	}; /* end of soc */
 
+	vpu: vpu {
+		compatible = "amlogic, vpu-gxl";
+		dev_name = "vpu";
+		status = "okay";
+		reg = <0x0 0xc883c000 0x0 0x1000>,
+		      <0x0 0xd0100000 0x0 0x100000>,
+		      <0x0 0xc1100000 0x0 0x100000>,
+		      <0x0 0xc8100000 0x0 0x100000>;
+		clocks = <&clkc CLKID_VAPB_SEL>,
+			 <&clkc CLKID_VPU_INTR>,
+			 <&clkc CLKID_VPU_0>,
+			 <&clkc CLKID_VPU_1>,
+			 <&clkc CLKID_VPU>;
+		clock-names = "vapb_clk",
+			      "vpu_intr_gate",
+			      "vpu_clk0",
+			      "vpu_clk1",
+			      "vpu_clk";
+		clk_level = <8>;
+		/* 6: 400.0M    7: 500.0M    8: 666.7M */
+	};
+
+	codec_io: codec_io {
+		compatible = "amlogic, meson-gxl, codec-io";
+		status = "okay";
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+		reg = <0x0 0xc1100000 0x0 0x100000>,
+		      <0x0 0xc8820000 0x0 0x10000>,
+		      <0x0 0xc883c000 0x0 0x2000>,
+		      <0x0 0xc8100000 0x0 0x100000>,
+		      <0x0 0xd0100000 0x0 0x40000>,
+		      <0x0 0xc8838000 0x0 0x2000>,
+		      <0x0 0x00000000 0x0 0x0>;
+		reg-names = "cbus",
+			    "dosbus",
+			    "hiubus",
+			    "aobus",
+			    "vcbus",
+			    "dmcbus",
+			    "efusebus";
+	};
+
+	canvas: canvas {
+		compatible = "amlogic, meson, canvas";
+		dev_name = "amlogic-canvas";
+		status = "okay";
+		reg = <0x0 0xc8838048 0x0 0x2000>;
+	};
+
+	rdma {
+		compatible = "amlogic, meson, rdma";
+		dev_name = "amlogic-rdma";
+		status = "okay";
+		interrupts = <GIC_SPI 89 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "rdma";
+	};
+
+	vout_sys: vout_sys {
+		compatible = "amlogic, vout_sys_serve";
+		status = "okay";
+		reg = <0x0 0xc81000ac 0x0 0x4>;
+	};
+
+	vout {
+		compatible = "amlogic, vout";
+		dev_name = "vout";
+		status = "okay";
+		fr_policy = <0>;
+	};
+
+	dummy_venc: dummy_venc {
+		compatible = "amlogic, dummy_venc";
+		status = "okay";
+		clocks = <&clkc CLKID_GCLK_VENCI_INT>,
+			 <&clkc CLKID_VCLK2_VENCP0>,
+			 <&clkc CLKID_VCLK2_VENCP1>,
+			 <&clkc CLKID_GCLK_VENCI_INT0>,
+			 <&clkc CLKID_VCLK2_VENCI0>,
+			 <&clkc CLKID_VCLK2_VENCI1>,
+			 <&clkc CLKID_VCLK2_VENCLMCC>,
+			 <&clkc CLKID_VCLK2_VENCL>;
+		clock-names = "encp_top_gate",
+			      "encp_int_gate0",
+			      "encp_int_gate1",
+			      "venci_top_gate",
+			      "enci_int_gate0",
+			      "enci_int_gate1",
+			      "encl_top_gate",
+			      "encl_int_gate";
+	};
+
+	amhdmitx: amhdmitx {
+		compatible = "amlogic, amhdmitx-gxl";
+		dev_name = "amhdmitx";
+		status = "disabled";
+		vend-data = <&vend_data>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&hdmitx_hpd &hdmitx_ddc>;
+		clocks = <&clkc CLKID_GCLK_VENCI_INT0>,
+			 <&clkc CLKID_VCLK2_VENCI0>,
+			 <&clkc CLKID_VCLK2_VENCI1>,
+			 <&clkc CLKID_VAPB_SEL>,
+			 <&clkc CLKID_VPU>;
+		clock-names = "venci_top_gate",
+			      "venci_0_gate",
+			      "venci_1_gate",
+			      "hdmi_vapb_clk",
+			      "hdmi_vpu_clk";
+		interrupts = <GIC_SPI 57 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 3 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "hdmitx_hpd", "viu1_vsync";
+		reg = <0x0 0xc1100000 0x0 0x100000>,
+		      <0x0 0xd0100000 0x0 0x100000>,
+		      <0x0 0xc883c000 0x0 0x2000>,
+		      <0x0 0xc883a000 0x0 0x2000>,
+		      <0x0 0xda83a000 0x0 0x2000>,
+		      <0x0 0xd0044000 0x0 0x100>,
+		      <0x0 0x00000000 0x0 0x000>,	/* reserved */
+		      <0x0 0x00000000 0x0 0x000>,	/* reserved */
+		      <0x0 0xc1100000 0x0 0x5000>,
+		      <0x0 0x00000000 0x0 0x000>,	/* reserved */
+		      <0x0 0x00000000 0x0 0x000>,	/* reserved */
+		      <0x0 0x00000000 0x0 0x000>,	/* reserved */
+		      <0x0 0xc8834400 0x0 0x2000>,
+		      <0x0 0xc8100000 0x0 0x100000>;
+		reg-names = "cbus",
+			    "vpu",
+			    "hiu",
+			    "hdmitxdwc",
+			    "hdmitxtop",
+			    "esm",
+			    "anactrl",
+			    "pwrctrl",
+			    "resetctrl",
+			    "sysctrl",
+			    "clkctrl",
+			    "padctrl",
+			    "periphs",
+			    "aobus";
+		vend_data: vend_data {
+			vendor_name = "Amlogic"; /* Max Chars: 8 */
+			product_desc = "MBox Meson Ref"; /* Max Chars: 16 */
+			vendor_id = <0x000000>;
+		};
+	};
+
+	fb: fb {
+		compatible = "amlogic, fb-gxl";
+		dev_name = "meson-fb";
+		status = "disabled";
+		interrupts = <GIC_SPI 3 IRQ_TYPE_EDGE_RISING>,
+			     <GIC_SPI 89 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "viu-vsync", "rdma";
+		display_mode_default = "1080p60hz";
+		scale_mode = <1>;
+		/** 0:VPU free scale 1:OSD free scale 2:OSD super scale */
+		display_size_default = <1920 1080 1920 3240 32>;
+	};
+
 	sd_emmc_c: emmc@d0074000 {
 		status = "disabled";
 		compatible = "amlogic,meson-gxl-mmc";
@@ -547,6 +708,23 @@
 				"uart_cts_c",
 				"uart_rts_c";
 			function = "uart_c";
+			bias-disable;
+		};
+	};
+
+	hdmitx_hpd: hdmitx_hpd {
+		mux {
+			groups = "hdmi_hpd";
+			function = "hdmi_hpd";
+			bias-disable;
+		};
+	};
+
+	hdmitx_ddc: hdmitx_ddc {
+		mux {
+			groups = "hdmi_sda",
+				"hdmi_scl";
+			function = "hdmi_i2c";
 			bias-disable;
 		};
 	};
