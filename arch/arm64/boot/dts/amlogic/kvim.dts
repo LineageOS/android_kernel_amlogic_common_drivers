@@ -39,6 +39,39 @@
 				 &ion_fb_reserved>;
 	};
 
+	codec_mm {
+		compatible = "amlogic, codec, mm";
+		memory-region = <&codec_mm_cma &codec_mm_reserved>;
+		dev_name = "codec_mm";
+		status = "okay";
+	};
+
+	ppmgr {
+		compatible = "amlogic, ppmgr";
+		memory-region = <&ppmgr_reserved>;
+		dev_name = "ppmgr";
+		status = "okay";
+	};
+
+	deinterlace {
+		compatible = "amlogic, deinterlace";
+		status = "okay";
+		/* 0: reserved, 1: cma, 4: codec_mm */
+		flag_cma = <4>;
+		memory-region = <&di_cma_reserved>;
+		interrupts = <GIC_SPI 46 IRQ_TYPE_EDGE_RISING>,
+			     <GIC_SPI 6 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "de_irq", "timerc";
+		buffer-size = <3133440>;
+		hw-version = <2>;
+	};
+
+	ionvideo {
+		compatible = "amlogic, ionvideo";
+		dev_name = "ionvideo";
+		status = "okay";
+	};
+
 	memory@00000000 {
 		device_type = "memory";
 		linux,usable-memory = <0x0 0x0 0x0 0x80000000>;
@@ -87,6 +120,32 @@
 			compatible = "shared-dma-pool";
 			reusable;
 			size = <0x0 0x3400000>;
+			alignment = <0x0 0x400000>;
+		};
+
+		codec_mm_cma: linux,codec_mm_cma {
+			compatible = "shared-dma-pool";
+			reusable;
+			size = <0x0 0x15c00000>;
+			alignment = <0x0 0x400000>;
+			linux,contiguous-region;
+		};
+
+		codec_mm_reserved: linux,codec_mm_reserved {
+			compatible = "amlogic, codec-mm-reserved";
+			size = <0x0 0x0>;
+			alignment = <0x0 0x100000>;
+		};
+
+		ppmgr_reserved: linux,ppmgr {
+			compatible = "shared-dma-pool";
+			size = <0x0 0x0>;
+		};
+
+		di_cma_reserved: linux,di_cma {
+			compatible = "shared-dma-pool";
+			reusable;
+			size = <0x0 0x0>;
 			alignment = <0x0 0x400000>;
 		};
 
