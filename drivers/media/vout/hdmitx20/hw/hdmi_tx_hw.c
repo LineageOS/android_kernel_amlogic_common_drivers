@@ -379,6 +379,8 @@ static unsigned int hdmitx_get_isaformat(void)
 	case MESON_CPU_ID_GXM:
 	default:
 		ret = hd_read_reg(P_ISA_DEBUG_REG0);
+		if (!ret)
+			ret = hdmitx_rd_reg(HDMITX_DWC_FC_AVIVID);
 		break;
 	}
 

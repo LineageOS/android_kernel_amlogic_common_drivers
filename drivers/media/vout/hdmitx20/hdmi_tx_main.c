@@ -103,6 +103,11 @@ static inline int com_str(const char *buf, const char *str)
 }
 
 #ifdef CONFIG_OF
+static struct amhdmitx_data_s amhdmitx_data_gxl = {
+	.chip_type = MESON_CPU_ID_GXL,
+	.chip_name = "gxl",
+};
+
 static struct amhdmitx_data_s amhdmitx_data_g12a = {
 	.chip_type = MESON_CPU_ID_G12A,
 	.chip_name = "g12a",
@@ -129,6 +134,10 @@ static struct amhdmitx_data_s amhdmitx_data_tm2 = {
 };
 
 static const struct of_device_id meson_amhdmitx_of_match[] = {
+	{
+		.compatible	 = "amlogic, amhdmitx-gxl",
+		.data = &amhdmitx_data_gxl,
+	},
 	{
 		.compatible	 = "amlogic, amhdmitx-g12a",
 		.data = &amhdmitx_data_g12a,
