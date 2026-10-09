@@ -60,6 +60,12 @@ module_param_named(force_skip_fill, force_skip_fill, int, 0664);
 #define UVM_DECODER_NODE_NUM 32
 #define UVM_DECODER_PARA_NUM 7 // (sizeof(struct uvm_decoder_para) / sizeof(uint32_t))
 static int uvm_decoder_para_num = UVM_DECODER_PARA_NUM * UVM_DECODER_NODE_NUM;
+
+#define UVM_IOC_SET_DECODER_PARA_V1 _IOC(_IOC_READ | _IOC_WRITE, UVM_IOC_MAGIC, 12, \
+				offsetof(struct uvm_decoder_para, compress))
+#define UVM_IOC_GET_DECODER_PARA_V1 _IOC(_IOC_READ | _IOC_WRITE, UVM_IOC_MAGIC, 13, \
+				offsetof(struct uvm_decoder_para, compress))
+
 /*
  * The values in the array represent width and height respectively.
  * If the first value is 0, the second value represents size.
@@ -1099,9 +1105,13 @@ static long mua_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 		if (copy_to_user((void __user *)arg, &data, _IOC_SIZE(cmd)))
 			return -EFAULT;
 		break;
+	case UVM_IOC_SET_DECODER_PARA_V1:
+		data.decode_para.compress = 0;
+		fallthrough;
 	case UVM_IOC_SET_DECODER_PARA:
 		ret = mua_set_decoder_para(&data.decode_para);
 		break;
+	case UVM_IOC_GET_DECODER_PARA_V1:
 	case UVM_IOC_GET_DECODER_PARA:
 		ret = mua_get_decoder_para(&data.decode_para);
 		if (copy_to_user((void __user *)arg, &data, _IOC_SIZE(cmd)))
