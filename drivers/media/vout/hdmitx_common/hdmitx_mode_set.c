@@ -8,6 +8,7 @@
 #include <linux/printk.h>
 #include <linux/amlogic/media/vout/hdmitx_common/hdmitx_common.h>
 #include <linux/amlogic/media/vout/hdmitx_common/hdmitx_edid.h>
+#include <linux/amlogic/media/vout/hdmitx_common/hdmitx_format_para.h>
 
 #include "hdmitx_log.h"
 #include "hdmitx_check_valid.h"
@@ -510,13 +511,61 @@ struct vinfo_s *hdmitx_get_current_vinfo(void *data)
 	return &global_tx_common->hdmitx_vinfo;
 }
 
+static int hdmitx_legacy_try_para(struct hdmitx_common *tx_comm,
+				  struct hdmi_format_para *para, enum hdmi_vic vic,
+				  enum hdmi_colorspace cs, enum hdmi_color_depth cd)
+{
+	hdmitx_format_para_reset(para);
+	if (hdmitx_common_build_format_para(tx_comm, para, vic,
+					    tx_comm->frac_rate_policy, cs, cd,
+					    HDMI_QUANTIZATION_RANGE_FULL))
+		return -EINVAL;
+
+	return hdmitx_common_validate_format_para(tx_comm, para);
+}
+
+static int hdmitx_legacy_build_para(struct hdmitx_common *tx_comm,
+				    struct hdmi_format_para *para, enum hdmi_vic vic)
+{
+	static const struct {
+		enum hdmi_colorspace cs;
+		enum hdmi_color_depth cd;
+	} attrs[] = {
+		{HDMI_COLORSPACE_RGB, COLORDEPTH_24B},
+		{HDMI_COLORSPACE_YUV444, COLORDEPTH_24B},
+		{HDMI_COLORSPACE_YUV422, COLORDEPTH_36B},
+		{HDMI_COLORSPACE_YUV420, COLORDEPTH_24B},
+	};
+	enum hdmi_quantization_range cr;
+	enum hdmi_colorspace cs;
+	enum hdmi_color_depth cd;
+	int i;
+
+	if (tx_comm->fmt_attr[0]) {
+		hdmitx_parse_color_attr(tx_comm->fmt_attr, &cs, &cd, &cr);
+		if (!hdmitx_legacy_try_para(tx_comm, para, vic, cs, cd))
+			return 0;
+	}
+
+	if (tx_comm->fmt_para.vic != HDMI_0_UNKNOWN &&
+	    !hdmitx_legacy_try_para(tx_comm, para, vic, tx_comm->fmt_para.cs,
+				    tx_comm->fmt_para.cd))
+		return 0;
+
+	for (i = 0; i < ARRAY_SIZE(attrs); i++) {
+		if (!hdmitx_legacy_try_para(tx_comm, para, vic, attrs[i].cs,
+					    attrs[i].cd))
+			return 0;
+	}
+
+	return -EINVAL;
+}
+
 static int hdmitx_legacy_set_vmode(enum vmode_e mode)
 {
 	struct hdmitx_common *tx_comm = global_tx_common;
 	const struct hdmi_timing *timing;
 	struct hdmitx_common_state state = {0};
-	enum hdmi_colorspace cs = HDMI_COLORSPACE_YUV444;
-	enum hdmi_color_depth cd = COLORDEPTH_24B;
 
 	timing = hdmitx_mode_match_timing_name(tx_comm->hdmitx_vinfo.name);
 	if (!timing || timing->vic == HDMI_0_UNKNOWN) {
@@ -525,15 +574,8 @@ static int hdmitx_legacy_set_vmode(enum vmode_e mode)
 		return -EINVAL;
 	}
 
-	if (tx_comm->fmt_para.vic != HDMI_0_UNKNOWN) {
-		cs = tx_comm->fmt_para.cs;
-		cd = tx_comm->fmt_para.cd;
-	}
-
-	if (hdmitx_common_build_format_para(tx_comm, &state.para, timing->vic,
-					    tx_comm->frac_rate_policy, cs, cd,
-					    HDMI_QUANTIZATION_RANGE_FULL)) {
-		HDMITX_ERROR("%s: build format para fail for vic %d\n",
+	if (hdmitx_legacy_build_para(tx_comm, &state.para, timing->vic)) {
+		HDMITX_ERROR("%s: no supported format for vic %d\n",
 			     __func__, timing->vic);
 		return -EINVAL;
 	}
