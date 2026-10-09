@@ -33,6 +33,12 @@
 		i2c4 = &i2c_AO;
 	};
 
+	ion_dev {
+		compatible = "amlogic, ion_dev";
+		memory-region = <&ion_cma_reserved
+				 &ion_fb_reserved>;
+	};
+
 	memory@00000000 {
 		device_type = "memory";
 		linux,usable-memory = <0x0 0x0 0x0 0x80000000>;
@@ -68,6 +74,20 @@
 			compatible = "shared-dma-pool";
 			reusable;
 			reg = <0x0 0x3d800000 0x0 0x2400000>;
+		};
+
+		ion_cma_reserved: linux,ion-dev {
+			compatible = "shared-dma-pool";
+			reusable;
+			size = <0x0 0x4c00000>;
+			alignment = <0x0 0x400000>;
+		};
+
+		ion_fb_reserved: linux,ion-fb {
+			compatible = "shared-dma-pool";
+			reusable;
+			size = <0x0 0x3400000>;
+			alignment = <0x0 0x400000>;
 		};
 
 		ramoops@0x07400000 {
