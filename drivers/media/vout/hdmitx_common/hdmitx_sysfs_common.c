@@ -54,7 +54,25 @@ static ssize_t attr_show(struct device *dev,
 	return pos;
 }
 
-static DEVICE_ATTR_RO(attr);
+static ssize_t attr_store(struct device *dev,
+			  struct device_attribute *attr,
+			  const char *buf, size_t count)
+{
+	char fmt_attr[16] = {0};
+	size_t len;
+
+	if (global_tx_common->drm_hpd_cb.callback)
+		return -EPERM;
+
+	len = min_t(size_t, count, sizeof(fmt_attr) - 1);
+	memcpy(fmt_attr, buf, len);
+	fmt_attr[strcspn(fmt_attr, "\r\n")] = '\0';
+	hdmitx_setup_attr(global_tx_common, fmt_attr);
+
+	return count;
+}
+
+static DEVICE_ATTR_RW(attr);
 
 /* for pxp test */
 static ssize_t test_attr_show(struct device *dev,
