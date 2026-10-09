@@ -72,6 +72,47 @@
 		status = "okay";
 	};
 
+	hdmi_audio_codec: hdmi-audio-codec {
+		compatible = "amlogic, aml_dummy_codec";
+		#sound-dai-cells = <0>;
+		status = "okay";
+	};
+
+	sound {
+		compatible = "amlogic,gx-sound-card";
+		model = "AML-MESONAUDIO";
+		assigned-clocks = <&clkc CLKID_MPLL0>,
+				  <&clkc CLKID_MPLL1>,
+				  <&clkc CLKID_MPLL2>;
+		assigned-clock-parents = <0>, <0>, <0>;
+		assigned-clock-rates = <294912000>,
+				       <270950400>,
+				       <393216000>;
+		status = "okay";
+
+		alsaPORT-i2s {
+			sound-dai = <&aiu AIU_CPU CPU_I2S_FIFO>;
+		};
+
+		i2s-encoder {
+			sound-dai = <&aiu AIU_CPU CPU_I2S_ENCODER>;
+			dai-format = "i2s";
+			mclk-fs = <256>;
+
+			codec-0 {
+				sound-dai = <&aiu AIU_HDMI CTRL_I2S>;
+			};
+		};
+
+		hdmi-out {
+			sound-dai = <&aiu AIU_HDMI CTRL_OUT>;
+
+			codec-0 {
+				sound-dai = <&hdmi_audio_codec>;
+			};
+		};
+	};
+
 	memory@00000000 {
 		device_type = "memory";
 		linux,usable-memory = <0x0 0x0 0x0 0x80000000>;
@@ -400,6 +441,10 @@
 	memory-region = <&logo_reserved>;
 	mem_size = <0x00800000 0x01800000 0x00100000>;
 	logo_addr = "0x3d800000";
+};
+
+&aiu {
+	status = "okay";
 };
 
 &amhdmitx {
