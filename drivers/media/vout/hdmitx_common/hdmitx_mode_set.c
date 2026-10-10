@@ -588,6 +588,17 @@ static int hdmitx_legacy_set_vmode(enum vmode_e mode)
 	return hdmitx_common_do_mode_setting(tx_comm, &state, NULL);
 }
 
+void hdmitx_common_legacy_restore_mode(struct hdmitx_common *tx_comm)
+{
+	if (tx_comm->drm_hpd_cb.callback || tx_comm->ready ||
+	    tx_comm->suspend_flag || !tx_comm->hpd_state ||
+	    tx_comm->hdmitx_vinfo.mode != VMODE_HDMI)
+		return;
+
+	HDMITX_INFO("%s: re-enable %s\n", __func__, tx_comm->hdmitx_vinfo.name);
+	hdmitx_legacy_set_vmode(VMODE_HDMI);
+}
+
 static int hdmitx_set_current_vmode(enum vmode_e mode, void *data)
 {
 	if (!(mode & VMODE_INIT_BIT_MASK)) {
@@ -719,6 +730,10 @@ static struct vout_server_s hdmitx_vout_server = {
 static struct vinfo_s *hdmitx_get_current_vinfo(void *data)
 {
 	return NULL;
+}
+
+void hdmitx_common_legacy_restore_mode(struct hdmitx_common *tx_comm)
+{
 }
 #endif
 
