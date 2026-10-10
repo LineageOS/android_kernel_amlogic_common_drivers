@@ -335,6 +335,8 @@ void hdmitx_build_fmt_attr_str(struct hdmitx_common *tx_comm);
 void hdmitx_plugin_common_work(struct hdmitx_common *tx_comm);
 /* common work for plugout */
 void hdmitx_plugout_common_work(struct hdmitx_common *tx_comm);
+/* re-enable the vout mode after plugin when DRM is not in use */
+void hdmitx_common_legacy_restore_mode(struct hdmitx_common *tx_comm);
 /* common edid clear, which is done in lock */
 void hdmitx_common_edid_clear(struct hdmitx_common *tx_comm);
 /* common work for late resume, which is done in lock */
