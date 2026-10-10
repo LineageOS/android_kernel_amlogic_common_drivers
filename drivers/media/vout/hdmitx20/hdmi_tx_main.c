@@ -3254,6 +3254,8 @@ static void hdmitx_hpd_plugin_irq_handler(struct work_struct *work)
 
 	mutex_unlock(&hdev->tx_comm.hdmimode_mutex);
 
+	hdmitx_common_legacy_restore_mode(&hdev->tx_comm);
+
 	/* notify to drm hdmi */
 	hdmitx_fire_drm_hpd_cb_unlocked(&hdev->tx_comm);
 }
