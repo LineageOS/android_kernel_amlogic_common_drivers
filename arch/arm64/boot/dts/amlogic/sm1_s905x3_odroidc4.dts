@@ -7,12 +7,12 @@
 
 #include "mesonsm1.dtsi"
 #include "mesonsm1_drm.dtsi"
-#include "mesonsm1_ac200-panel.dtsi"
-#include "partition_mbox_normal_dynamic.dtsi"
+#include "partition_mbox_dynamic_deadpool.dtsi"
 
 / {
-	amlogic-dt-id = "sm1_ac214_2g";
-	compatible = "sm1_ac214_2g";
+	model = "ODROID-C4";
+	amlogic-dt-id = "sm1_ac213_2g";
+	compatible = "sm1_ac213_2g";
 	interrupt-parent = <&gic>;
 	#address-cells = <2>;
 	#size-cells = <2>;
@@ -34,7 +34,7 @@
 
 	memory@00000000 {
 		device_type = "memory";
-		linux,usable-memory = <0x0 0x000000 0x0 0x80000000>;
+		linux,usable-memory = <0x0 0x000000 0x0 0xf0000000>;
 	};
 
 	reserved-memory {
@@ -1041,7 +1041,48 @@
 
 }; /* end of / */
 
+/* ODROID-C4 VDDCPU: 800kHz (1250ns) PWM on GPIOE_1, 1.02V at 0% duty
+ * down to 0.72V at 100%, as in the 4.9 C4 DTS. The SM1 dtsi default
+ * (1500ns, 1.05V-0.69V) is for the reference boards and maps every OPP
+ * to the wrong voltage on this regulator.
+ */
 &vddcpu0 {
+	pwms = <&pwm_AO_cd MESON_PWM_1 1250 0>;
+	regulator-min-microvolt = <720000>;
+	regulator-max-microvolt = <1020000>;
+	max-duty-cycle = <1250>;
+	/* Voltage Duty-Cycle */
+	voltage-table = <1020000 0>,
+		<1010000 3>,
+		<1000000 6>,
+		<990000 10>,
+		<980000 13>,
+		<970000 16>,
+		<960000 20>,
+		<950000 23>,
+		<940000 26>,
+		<930000 30>,
+		<920000 33>,
+		<910000 36>,
+		<900000 40>,
+		<890000 43>,
+		<880000 46>,
+		<870000 50>,
+		<860000 53>,
+		<850000 56>,
+		<840000 60>,
+		<830000 63>,
+		<820000 67>,
+		<810000 70>,
+		<800000 73>,
+		<790000 76>,
+		<780000 80>,
+		<770000 83>,
+		<760000 86>,
+		<750000 90>,
+		<740000 93>,
+		<730000 96>,
+		<720000 100>;
 	status = "okay";
 };
 
@@ -1103,62 +1144,12 @@
 		status = "okay";
 };
 
-&i2c0 {
-	status = "okay";
-	pinctrl-names="default";
-	pinctrl-0=<&i2c0_master_pins2>;
-	clock-frequency = <400000>;
-
-	gt9xx@5d {
-		compatible = "goodix,gt9xx";
-		status = "disabled";
-		reg = <0x5d>;
-		reset-gpio = <&gpio GPIOZ_9 0x00>;
-		irq-gpio = <&gpio GPIOZ_3 0x00>;
-	};
-
-	ftxx@38 {
-		compatible = "focaltech,fts";
-		status = "disabled";
-		reg = <0x38>;
-		reset-gpio = <&gpio GPIOZ_9 0x00>;
-		irq-gpio = <&gpio GPIOZ_3 0x00>;
-		x_max = <600>;
-		y_max = <1024>;
-		max-touch-number = <10>;
-	};
+&i2c2 {
+	status = "disabled";
 };
 
-/*&i2c2 {
- *	status = "okay";
- *	pinctrl-names="default";
- *	pinctrl-0=<&i2c2_master_pins2>;
- *	clock-frequency = <300000>;
- *};
- */
-
 &i2c3 {
-	status = "ok";
-	pinctrl-names="default";
-	pinctrl-0=<&i2c3_master_pins2>;
-	clock-frequency = <300000>; /* default 100k */
-
-	/* for ref board */
-	//ad82584f_62: ad82584f_62@62 {
-	//	compatible = "ESMT, ad82584f";
-	//	#sound-dai-cells = <0>;
-	//	reg = <0x31>;
-	//	status = "disabled";
-	//	reset_pin = <&gpio GPIOA_5 0>;
-	//	no_mclk;
-	//};
-
-	//bl_extern_i2c {
-	//	compatible = "bl_extern, i2c";
-	//	dev_name = "lp8556";
-	//	reg = <0x2c>;
-	//	status = "disabled";
-	//};
+	status = "disabled";
 };
 
 &audiobus {
@@ -1613,14 +1604,6 @@
 		};
 	};
 
-	bl_pwm_off_pins:bl_pwm_off_pin {
-		mux {
-			pins = "GPIOH_5";
-			function = "gpio_periphs";
-			output-high;
-		};
-	};
-
 	clk12_24_z_pins:clk12_24_z_pins {
 		mux {
 			groups = "clk12_24_z";
@@ -1672,7 +1655,7 @@
 /* Audio Related End */
 
 &pwm_ef {
-	status = "okay";
+	status = "disabled";
 };
 
 &dwc3 {
@@ -1687,23 +1670,42 @@
 &usb3_phy_v2 {
 	status = "okay";
 	portnum = <1>;
-	otg = <0>;
+	otg = <1>;
+	gpio-vbus-power = "GPIOAO_2";
+	gpios = <&gpio_ao GPIOAO_2 GPIO_ACTIVE_HIGH>;
 };
 
 &dwc2_a {
 	status = "okay";
-	/** 0: normal, 1: otg+dwc3 host only, 2: otg+dwc3 device only*/
-	controller-type = <1>;
+	/** 0: normal, 1: otg+dwc3 host only, 2: otg+dwc3 device only, 3: otg+dwc3 otg */
+	controller-type = <3>;
+};
+
+&ext_mdio {
+	external_phy: ethernet-phy@0 {
+		reg = <0>;
+		max-speed = <1000>;
+		reset-assert-us = <20000>;
+		reset-deassert-us = <50000>;
+	};
 };
 
 &ethmac {
 	status = "okay";
-	phy-handle = <&internal_ephy>;
-	phy-mode = "rmii";
+	pinctrl-names = "default";
+	pinctrl-0 = <&external_eth_pins>;
+	phy-mode = "rgmii";
+	phy-handle = <&external_phy>;
+	internal_phy = <2>;
+	mc_val = <0x1621>;
+	cali_val = <0x00000>;
+	rx_delay = <1>;
+	auto_cali_idx = <0>;
+	amlogic,tx-delay-ns = <2>;
 };
 
 &uart_A {
-	status = "okay";
+	status = "disabled";
 };
 
 /*if you want to use vdin just modify status to "ok"*/
@@ -1747,8 +1749,8 @@
 	non-removable;
 	disable-wp;
 	//mmc-ddr-1_8v;
-	//mmc-hs200-1_8v;
-	//mmc-hs400-1_8v;
+	mmc-hs200-1_8v;
+	mmc-hs400-1_8v;
 	//mmc-pwrseq = <&emmc_pwrseq>;
 	//vmmc-supply = <&vcc_3v3>;
 	//vqmmc-supply = <&vddio_boot>;
@@ -1864,7 +1866,6 @@
 		partition@5 {
 			label = "data";
 			reg = <0x0 0xffffffff>;
-			size=<0x0 0x0>;
 		};
 	};
 };
@@ -1886,7 +1887,7 @@
 	status = "okay";
 };
 
-&lcd {
+&irblaster {
 	status = "disabled";
 };
 
