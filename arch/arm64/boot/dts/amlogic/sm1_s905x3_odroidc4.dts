@@ -31,6 +31,7 @@
 		i2c2 = &i2c2;
 		i2c3 = &i2c3;
 		i2c4 = &i2c_AO;
+		mmc0 = &sd_emmc_c;
 	};
 
 	memory@00000000 {
@@ -78,17 +79,23 @@
 			alignment = <0x0 0x400000>;
 			alloc-ranges = <0x0 0x05000000 0x0 0x400000>;
 		};
+		/* Static reg, not size+alloc-ranges, so no CMA pool placed at
+		 * the top of the first 2G can take the u-boot logo framebuffer
+		 * at 0x7f800000 (cmdline logo=osd0,loaded,0x7f800000).
+		 */
 		logo_reserved:linux,meson-fb {
 			compatible = "shared-dma-pool";
 			reusable;
-			size = <0x0 0x800000>;
-			alignment = <0x0 0x400000>;
-			alloc-ranges = <0x0 0x7f800000 0x0 0x800000>;
+			reg = <0x0 0x7f800000 0x0 0x800000>;
 		};
+		/* Legacy ion heaps are unused: gralloc's dma_buf_heaps allocator
+		 * takes heap-fb/heap-gfx and only falls back to ion-fb/ion-dev when
+		 * /dev/dma_heap is absent (aml_dma_buf_heaps.cpp:106-121).
+		 */
 		ion_cma_reserved:linux,ion-dev {
 			compatible = "shared-dma-pool";
 			reusable;
-			size = <0x0 0x3400000>;
+			size = <0x0 0x0>;
 			alignment = <0x0 0x400000>;
 			no-kernel-map;
 		};
@@ -103,15 +110,25 @@
 			size = <0x0 0x0080000>;
 			reg = <0x0 0x41000000  0x0 0x0080000>;
 		};
-		dmaheap_cma_reserved:heap-gfx {
-			compatible = "shared-dma-pool";
-			reusable;
-			size = <0x0 0x3400000>;
-			alignment = <0x0 0x400000>;
-		};
+		/* heap-fb backs GRALLOC_USAGE_HW_FB, heap-gfx backs every
+		 * GRALLOC_USAGE_HW_COMPOSER app layer because
+		 * TARGET_APP_LAYER_USE_CONTINUOUS_BUFFER := true.
+		 */
 		dmaheap_fb_reserved:heap-fb {
 			compatible = "shared-dma-pool";
 			reusable;
+			size = <0x0 0x3800000>;
+			alignment = <0x0 0x400000>;
+		};
+		dmaheap_cma_reserved:heap-gfx {
+			compatible = "shared-dma-pool";
+			reusable;
+			size = <0x0 0x5800000>;
+			alignment = <0x0 0x400000>;
+		};
+		dmaheap_secure_reserved:heap-secure {
+			compatible = "amlogic, heap-secure-mem";
+			no-map;
 			size = <0x0 0x0>;
 			alignment = <0x0 0x400000>;
 		};
@@ -1142,7 +1159,9 @@
 };
 
 &pwm_AO_cd {
-		status = "okay";
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&pwm_ao_d_pins3>;
 };
 
 &i2c0 {
@@ -1257,7 +1276,7 @@
 		compatible = "amlogic, sm1-snd-tdmc";
 		#sound-dai-cells = <0>;
 		dai-tdm-lane-slot-mask-in = <1 0 0 0>;
-		#dai-tdm-lane-slot-mask-out = <1 0 1 1>;
+		dai-tdm-lane-slot-mask-out = <1 1 1 1>;
 		#dai-tdm-lane-oe-slot-mask-in = <0 0 0 0>;
 		#dai-tdm-lane-oe-slot-mask-out = <1 0 0 0>;
 		dai-tdm-clk-sel = <2>;
