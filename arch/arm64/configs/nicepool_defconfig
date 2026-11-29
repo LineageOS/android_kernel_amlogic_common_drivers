@@ -1,1 +1,3 @@
 CONFIG_LEDS_PWM=m
+# SC2+ demux (amlogic-dvb-demux.ko) conflicts with G12A hw_demux (aml_hardware_dmx.ko)
+# CONFIG_AMLOGIC_DVB_DMX is not set
