@@ -679,7 +679,7 @@
 		pinctrl-names = "default";
 		//GPIOH_8(OD) Set:
 		// Output disable= Enable VCC5V
-		//gpio = <&gpio GPIOH_8 GPIO_ACTIVE_HIGH>;
+		gpio = <&gpio GPIOH_8 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
 		startup-delay-us = <70000>;
 		enable-active-high;
 		regulator-boot-on;
