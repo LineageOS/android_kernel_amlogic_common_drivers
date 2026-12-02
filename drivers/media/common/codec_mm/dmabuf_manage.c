@@ -66,6 +66,7 @@ static u32 secure_vdec_config = 0x7C;
 #define TA_SECMEM_V2_CMD_INIT_LEGACY				250
 #define TA_SECMEM_V2_CMD_MEM_CREATE					251
 #define TA_SECMEM_V2_CMD_MEM_FREE					258
+#define TA_SECMEM_V2_CMD_MEM_TO_PHY					255
 #define TA_SECMEM_V2_CMD_CLOSE						266
 #define TA_SECMEM_V2_CMD_PROBE_VP9_METADATA			298
 
@@ -2117,6 +2118,120 @@ int dmabuf_manage_secure_block_free(u32 id_high, u32 id_low,
 
 	mutex_unlock(&g_secure_pool_mutex);
 	return 0;
+}
+
+#if IS_ENABLED(CONFIG_AMLOGIC_OPTEE)
+static int dmabuf_manage_secmem_block_to_phy(struct secure_pool_info *pool,
+	u32 handle, u32 *paddr)
+{
+	int res = 0;
+	u32 in_len = 0;
+	u32 out_off = 0;
+	char *shm_data = NULL;
+	struct tee_param param[TEE_CMD_PARAM_NUM] = { 0 };
+	struct tee_ioctl_invoke_arg inv_arg = { 0 };
+
+	if (!pool || !g_secmem_context || !pool->shm_pool || !paddr)
+		return -1;
+
+	shm_data = tee_shm_get_va(pool->shm_pool, 0);
+	if (IS_ERR(shm_data))
+		return -EBUSY;
+
+	res = dmabuf_manage_tee_pack_u32(shm_data, TA_SECMEM_V2_CMD_MEM_TO_PHY, &in_len);
+	if (!res)
+		res = dmabuf_manage_tee_pack_u32(shm_data, handle, &in_len);
+	if (res)
+		return -EFAULT;
+
+	param[0].attr = TEE_IOCTL_PARAM_ATTR_TYPE_MEMREF_INOUT;
+	param[0].u.memref.shm = pool->shm_pool;
+	param[0].u.memref.size = in_len;
+	param[0].u.memref.shm_offs = 0;
+	param[3].attr = TEE_IOCTL_PARAM_ATTR_TYPE_VALUE_OUTPUT;
+
+	inv_arg.func = TA_SECMEM_V2_CMD_MEM_TO_PHY;
+	inv_arg.session = pool->secmem_session.session;
+	inv_arg.num_params = TEE_CMD_PARAM_NUM;
+	res = tee_client_invoke_func(g_secmem_context, &inv_arg, param);
+	if (res || inv_arg.ret != TEEC_SUCCESS || param[3].u.value.a != TEEC_SUCCESS) {
+		pr_error("%s handle 0x%x failed %d 0x%x 0x%x\n", __func__, handle,
+			res, inv_arg.ret, (u32)param[3].u.value.a);
+		return res ? res : -EIO;
+	}
+
+	return dmabuf_manage_tee_unpack_u32(shm_data, paddr, &out_off);
+}
+#endif
+
+/*
+ * Resolve a secure heap block handle to its physical address, for legacy
+ * userspace that expects a physical address in secure_block_info.
+ */
+int dmabuf_manage_secure_block_get_phyaddr(u32 id_high, u32 id_low,
+	u32 handle, u32 *paddr)
+{
+	int res = -1;
+#if IS_ENABLED(CONFIG_AMLOGIC_OPTEE)
+	struct secure_pool_info *pool = NULL;
+
+	mutex_lock(&g_secure_pool_mutex);
+	pool = dmabuf_manage_get_secure_vdec_pool(id_high, id_low);
+	if (pool && pool->version <= SECURE_HEAP_USER_TA_VERSION)
+		res = dmabuf_manage_secmem_block_to_phy(pool, handle, paddr);
+	mutex_unlock(&g_secure_pool_mutex);
+#endif
+	return res;
+}
+
+/*
+ * Swap a legacy (v2) block handle that already owns a TA region for a fresh
+ * one. The TA sizes a handle's region on its first decrypt and keeps it, so
+ * reusing the handle for a larger frame overflows into its neighbours and
+ * overwrites frames the decoder has not consumed yet.
+ */
+int dmabuf_manage_secure_block_renew(u32 id_high, u32 id_low,
+	u32 handle, u32 size, u32 *new_handle)
+{
+	int res = -1;
+#if IS_ENABLED(CONFIG_AMLOGIC_OPTEE)
+	struct secure_pool_info *pool = NULL;
+	struct block_node *block = NULL;
+	u64 fresh = 0;
+	u32 paddr = 0;
+
+	mutex_lock(&g_secure_pool_mutex);
+	pool = dmabuf_manage_get_secure_vdec_pool(id_high, id_low);
+	if (!pool || pool->version > SECURE_HEAP_USER_TA_VERSION)
+		goto out;
+
+	/* Not decrypted into yet: the TA allocates on first use. */
+	if (dmabuf_manage_secmem_block_to_phy(pool, handle, &paddr) || !paddr) {
+		res = -ENOENT;
+		goto out;
+	}
+
+	/* Free first so the old region can back the new handle. */
+	dmabuf_manage_secmem_block_free(pool, handle);
+	if (dmabuf_manage_secmem_block_alloc(pool, size, &fresh) || !fresh) {
+		pr_error("%s handle 0x%x: no fresh handle\n", __func__, handle);
+		res = -ENOMEM;
+		goto out;
+	}
+
+	list_for_each_entry(block, &pool->block_node, node) {
+		if (block->addr == handle) {
+			block->addr = fresh;
+			break;
+		}
+	}
+
+	*new_handle = (u32)fresh;
+	res = 0;
+out:
+	mutex_unlock(&g_secure_pool_mutex);
+#endif
+	return res;
 }
 
 static u32 dmabuf_manage_secure_negotiated_version(void)
