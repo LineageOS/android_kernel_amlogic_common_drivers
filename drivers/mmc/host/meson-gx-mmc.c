@@ -3641,38 +3641,34 @@ static void sdio_rescan(struct mmc_host *mmc)
 		pr_info("Error: delayed_work mmc_rescan() already idle!\n");
 }
 
-static void sdio_reset_comm(struct mmc_card *card)
-{
-	struct mmc_host *host = card->host;
-	int i = 0, err = 0;
-
-	while (i < SDIO_MAX_FUNCS && !card->sdio_func[i])
-		i++;
-	if (WARN_ON(i == SDIO_MAX_FUNCS))
-		return;
-	sdio_claim_host(card->sdio_func[i]);
-	err = mmc_sw_reset(host);
-	sdio_release_host(card->sdio_func[i]);
-	if (err)
-		pr_info("%s Failed, error = %d\n", __func__, err);
-	return;
-}
-
 void sdio_reinit(void)
 {
-	if (sdio_host) {
-		struct mmc_ios *ios = &sdio_host->ios;
+	bool rescan = false;
+	int err;
 
-		if (sdio_host->card) {
-			if (ios)
-				ios->timing = 0;
-			sdio_reset_comm(sdio_host->card);
-		}
-		else
-			sdio_rescan(sdio_host);
-	} else {
+	if (!sdio_host) {
 		pr_info("Error: sdio_host is NULL\n");
+		return;
 	}
+
+	/*
+	 * Hold the host so a rescan can't attach or remove the card while
+	 * we look at it; sdio_func[] of a half-torn-down card is garbage.
+	 */
+	mmc_claim_host(sdio_host);
+	if (sdio_host->card && sdio_host->bus_ops) {
+		sdio_host->ios.timing = 0;
+		err = mmc_sw_reset(sdio_host);
+		if (err)
+			pr_info("%s Failed, error = %d\n", __func__, err);
+	} else {
+		rescan = true;
+	}
+	mmc_release_host(sdio_host);
+
+	/* mmc_rescan() claims the host itself */
+	if (rescan)
+		sdio_rescan(sdio_host);
 
 	pr_debug("[%s] finish\n", __func__);
 }
