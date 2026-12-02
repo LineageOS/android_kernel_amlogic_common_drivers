@@ -1373,9 +1373,15 @@ static int dmabuf_manage_secure_v2_init(struct secure_pool_info *pool, u32 flags
 		}
 	}
 
+	/*
+	 * Some legacy TAs (e.g. the adt3 Android 13 Secmem TA) accept the
+	 * invoke but reject CMD 294 with a TA-level status such as 0x1010,
+	 * so fall back on any in-band status too.
+	 */
 	if (res == TEEC_ERROR_BAD_PARAMETERS || res == TEEC_ERROR_NOT_SUPPORTED ||
 	    (param[3].u.value.a == TEEC_ERROR_BAD_PARAMETERS) ||
-	    (param[3].u.value.a == TEEC_ERROR_NOT_SUPPORTED)) {
+	    (param[3].u.value.a == TEEC_ERROR_NOT_SUPPORTED) ||
+	    (inv_arg.ret == TEEC_SUCCESS && param[3].u.value.a != TEEC_SUCCESS)) {
 		pr_info("%s TA_SECMEM_V2_CMD_INIT (294) failed with 0x%x, falling back to legacy CMD 250\n",
 			__func__, res ? (u32)res : (u32)param[3].u.value.a);
 		in_len = 0;
@@ -1389,11 +1395,11 @@ static int dmabuf_manage_secure_v2_init(struct secure_pool_info *pool, u32 flags
 		if (res)
 			goto error;
 		/*
-		 * Legacy CMD 250 cannot bind/share a pool with userspace SecureVdecPool;
-		 * clear bit 8 (0x100, 12 MB 4K pool) so the startup-only kernel session
-		 * uses 4 MB and leaves 12 MB available in OP-TEE's ES pool for userspace.
+		 * Legacy OEMCrypto decrypts straight into this session's handles, so
+		 * keep the 12 MB pool (0x100) when requested; 4 MB fills up with 4K
+		 * frames. Userspace falls back to its own 4 MB pool if needed.
 		 */
-		res = dmabuf_manage_tee_pack_u32(shm_data, config & ~0x100U, &in_len);
+		res = dmabuf_manage_tee_pack_u32(shm_data, config, &in_len);
 		if (res)
 			goto error;
 		res = dmabuf_manage_tee_pack_u32(shm_data, 0, &in_len);
