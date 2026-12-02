@@ -35,6 +35,8 @@ module_param(dma_buf_debug, int, 0644);
 #define pr_enter()					pr_inf("enter")
 
 
+/* Pre-v3 userspace (e.g. Android 13 OEMCrypto) asks for paddr at handle offset */
+#define AML_SECURE_DMABUF_HEAP_LEGACY_GET_PHYADDR	1
 #define AML_SECURE_DMABUF_HEAP_SETTING_PHYADDR		3
 
 struct secure_block_info {
@@ -56,6 +58,8 @@ struct secure_heap_buffer {
 	struct sg_table sg_table;
 	struct secure_block_info *block;
 	struct page *block_page;
+	u32 legacy_handle;
+	u32 legacy_len;
 };
 
 static int secure_heap_attach(struct dma_buf *dmabuf,
@@ -121,8 +125,43 @@ static int secure_heap_mmap(struct dma_buf *dmabuf,
 		goto out_unlock;
 
 	block = buffer->block;
+	/* Restore the handle hidden by a previous legacy paddr request. */
+	if (buffer->legacy_handle) {
+		block->handle = buffer->legacy_handle;
+		buffer->legacy_handle = 0;
+	}
+
 	if (block->version >= SECURE_HEAP_USER_TA_VERSION) {
 		switch (block->state) {
+		case AML_SECURE_DMABUF_HEAP_LEGACY_GET_PHYADDR:
+			/* Leave other clients' state 1 alone, as before. */
+			if (block->version == SECURE_HEAP_USER_TA_VERSION &&
+			    dmabuf_manage_secure_pool_is_legacy(block->id_high, block->id_low)) {
+				u32 paddr = 0;
+				u32 fresh = 0;
+				u32 len = block->unused;
+
+				/*
+				 * The TA sizes a handle's region on its first decrypt and
+				 * handle ids are never reused, so only swap in a fresh
+				 * handle when this frame outgrows the current region.
+				 */
+				if (len > buffer->legacy_len &&
+				    !dmabuf_manage_secure_block_renew(block->id_high,
+					block->id_low, block->handle, block->size, &fresh)) {
+					block->handle = fresh;
+					buffer->legacy_len = len;
+				} else if (!dmabuf_manage_secure_block_get_phyaddr(block->id_high,
+					block->id_low, block->handle, &paddr) && paddr) {
+					buffer->legacy_handle = block->handle;
+					block->handle = paddr;
+				} else {
+					/* No region yet: this decrypt sizes it. */
+					buffer->legacy_len = len;
+				}
+				block->state = 0;
+			}
+			break;
 		case AML_SECURE_DMABUF_HEAP_SETTING_PHYADDR:
 			if (block->version > SECURE_HEAP_USER_TA_VERSION) {
 				sg_set_page(buffer->sg_table.sgl,
@@ -193,7 +232,7 @@ static void secure_heap_dma_buf_release(struct dma_buf *dmabuf)
 		if (block->version > SECURE_HEAP_USER_TA_VERSION)
 			handle = block->handle_extend;
 		else
-			handle = block->handle;
+			handle = buffer->legacy_handle ? buffer->legacy_handle : block->handle;
 
 		if (dmabuf_manage_secure_block_free(block->id_high, block->id_low,
 			handle, block->size, block->version))
