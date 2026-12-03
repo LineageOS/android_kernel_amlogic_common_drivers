@@ -38,6 +38,8 @@ module_param(dma_buf_debug, int, 0644);
 /* Pre-v3 userspace (e.g. Android 13 OEMCrypto) asks for paddr at handle offset */
 #define AML_SECURE_DMABUF_HEAP_LEGACY_GET_PHYADDR	1
 #define AML_SECURE_DMABUF_HEAP_SETTING_PHYADDR		3
+/* Legacy regions above this are swapped for a fresh one once half empty. */
+#define AML_SECURE_DMABUF_HEAP_LEGACY_SHRINK_MIN	(256 * 1024)
 
 struct secure_block_info {
 	__u32 version;
@@ -144,9 +146,14 @@ static int secure_heap_mmap(struct dma_buf *dmabuf,
 				/*
 				 * The TA sizes a handle's region on its first decrypt and
 				 * handle ids are never reused, so only swap in a fresh
-				 * handle when this frame outgrows the current region.
+				 * handle when this frame outgrows the current region, or
+				 * when a large region now holds a much smaller frame.
+				 * Otherwise every buffer ratchets up to its peak frame and
+				 * 16 4K input buffers outgrow the 12 MB legacy pool.
 				 */
-				if (len > buffer->legacy_len &&
+				if ((len > buffer->legacy_len ||
+				     (buffer->legacy_len > AML_SECURE_DMABUF_HEAP_LEGACY_SHRINK_MIN &&
+				      len < buffer->legacy_len / 2)) &&
 				    !dmabuf_manage_secure_block_renew(block->id_high,
 					block->id_low, block->handle, block->size, &fresh)) {
 					block->handle = fresh;
