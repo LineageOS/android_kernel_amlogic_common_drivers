@@ -68,6 +68,7 @@ static u32 secure_vdec_config = 0x7C;
 #define TA_SECMEM_V2_INIT_STATUS_LEGACY_OEMCRYPTO	0x1010
 #define TA_SECMEM_V2_CMD_MEM_CREATE					251
 #define TA_SECMEM_V2_CMD_MEM_FREE					258
+#define TA_SECMEM_V2_CMD_MEM_RELEASE				260
 #define TA_SECMEM_V2_CMD_MEM_TO_PHY					255
 #define TA_SECMEM_V2_CMD_CLOSE						266
 #define TA_SECMEM_V2_CMD_PROBE_VP9_METADATA			298
@@ -1962,14 +1963,14 @@ error:
 	return res;
 }
 
-static int dmabuf_manage_secmem_block_free(struct secure_pool_info *pool, u64 handle)
+static int dmabuf_manage_secmem_block_cmd(struct secure_pool_info *pool, u64 handle,
+	u32 tee_command)
 {
 	int res = 0;
 	u32 in_len = 0;
 	char *shm_data = NULL;
 	struct tee_param param[TEE_CMD_PARAM_NUM] = { 0 };
 	struct tee_ioctl_invoke_arg inv_arg = { 0 };
-	u32 tee_command = TA_SECMEM_V2_CMD_MEM_FREE;
 
 	if (!pool || !g_secmem_context)
 		return -1;
@@ -1984,7 +1985,8 @@ static int dmabuf_manage_secmem_block_free(struct secure_pool_info *pool, u64 ha
 		goto error;
 	}
 
-	if (pool->version > SECURE_HEAP_USER_TA_VERSION)
+	if (pool->version > SECURE_HEAP_USER_TA_VERSION &&
+	    tee_command == TA_SECMEM_V2_CMD_MEM_FREE)
 		tee_command = TA_SECMEM_V3_CMD_MEM_FREE;
 
 	res = dmabuf_manage_tee_pack_u32(shm_data, tee_command, &in_len);
@@ -2032,6 +2034,11 @@ static int dmabuf_manage_secmem_block_free(struct secure_pool_info *pool, u64 ha
 
 error:
 	return res;
+}
+
+static int dmabuf_manage_secmem_block_free(struct secure_pool_info *pool, u64 handle)
+{
+	return dmabuf_manage_secmem_block_cmd(pool, handle, TA_SECMEM_V2_CMD_MEM_FREE);
 }
 #endif
 
@@ -2236,6 +2243,10 @@ int dmabuf_manage_secure_block_renew(u32 id_high, u32 id_low,
 		res = -ENOENT;
 		goto out;
 	}
+
+	/* EXPERIMENT: release the old region before freeing its handle */
+	res = dmabuf_manage_secmem_block_cmd(pool, handle, TA_SECMEM_V2_CMD_MEM_RELEASE);
+	pr_info("%s handle 0x%x: release (cmd 260) returned 0x%x\n", __func__, handle, res);
 
 	/* Free first so the old region can back the new handle. */
 	dmabuf_manage_secmem_block_free(pool, handle);
