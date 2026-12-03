@@ -140,15 +140,18 @@ static int secure_heap_mmap(struct dma_buf *dmabuf,
 				u32 paddr = 0;
 				u32 fresh = 0;
 				u32 len = block->unused;
+				u32 want = min_t(u32, PAGE_ALIGN(len + len / 2), block->size);
 
 				/*
 				 * The TA sizes a handle's region on its first decrypt and
 				 * handle ids are never reused, so only swap in a fresh
 				 * handle when this frame outgrows the current region.
+				 * Size it to the frame plus headroom rather than the whole
+				 * buffer, or 16 4K input buffers outgrow the 12 MB pool.
 				 */
 				if (len > buffer->legacy_len &&
 				    !dmabuf_manage_secure_block_renew(block->id_high,
-					block->id_low, block->handle, block->size, &fresh)) {
+					block->id_low, block->handle, want, &fresh)) {
 					block->handle = fresh;
 					buffer->legacy_len = len;
 				} else if (!dmabuf_manage_secure_block_get_phyaddr(block->id_high,
