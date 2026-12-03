@@ -2217,7 +2217,7 @@ int dmabuf_manage_secure_block_get_phyaddr(u32 id_high, u32 id_low,
  * overwrites frames the decoder has not consumed yet.
  */
 int dmabuf_manage_secure_block_renew(u32 id_high, u32 id_low,
-	u32 handle, u32 size, u32 *new_handle)
+	u32 handle, u32 size, u32 min_size, u32 *new_handle)
 {
 	int res = -1;
 #if IS_ENABLED(CONFIG_AMLOGIC_OPTEE)
@@ -2239,7 +2239,14 @@ int dmabuf_manage_secure_block_renew(u32 id_high, u32 id_low,
 
 	/* Free first so the old region can back the new handle. */
 	dmabuf_manage_secmem_block_free(pool, handle);
-	if (dmabuf_manage_secmem_block_alloc(pool, size, &fresh) || !fresh) {
+	if ((dmabuf_manage_secmem_block_alloc(pool, size, &fresh) || !fresh) &&
+	    min_size < size) {
+		/* Not enough room for the headroom: settle for the frame alone. */
+		fresh = 0;
+		if (dmabuf_manage_secmem_block_alloc(pool, min_size, &fresh))
+			fresh = 0;
+	}
+	if (!fresh) {
 		pr_error("%s handle 0x%x: no fresh handle\n", __func__, handle);
 		res = -ENOMEM;
 		goto out;

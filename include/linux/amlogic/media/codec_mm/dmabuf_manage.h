@@ -125,7 +125,7 @@ bool dmabuf_manage_secure_pool_is_legacy(u32 id_high, u32 id_low);
 int dmabuf_manage_secure_block_get_phyaddr(u32 id_high, u32 id_low,
 	u32 handle, u32 *paddr);
 int dmabuf_manage_secure_block_renew(u32 id_high, u32 id_low,
-	u32 handle, u32 size, u32 *new_handle);
+	u32 handle, u32 size, u32 min_size, u32 *new_handle);
 int dmabuf_manage_get_secure_heap_version(void);
 
 unsigned int dmabuf_manage_get_type(struct dma_buf *dbuf);
