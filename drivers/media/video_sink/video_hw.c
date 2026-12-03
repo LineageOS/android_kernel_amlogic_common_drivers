@@ -13529,8 +13529,11 @@ static noinline int __invoke_psci_fn_smc(u64 function_id, u64 arg0, u64 arg1,
 	return res.a0;
 }
 
+static u32 vpp_probe_en;
+
 void vpp_probe_en_set(u32 enable)
 {
+	vpp_probe_en = enable;
 	if (cpu_after_eq(MESON_CPU_MAJOR_ID_G12A)) {
 		if (enable)
 			__invoke_psci_fn_smc(0x82000080, 1, 0, 0);
@@ -14634,7 +14637,12 @@ void video_resume_hw_recovery(void)
 		_video_hw_init_s5();
 	else
 		_video_hw_init();
-	vpp_probe_en_set(1);
+	/*
+	 * Only restore the probe if it was on: some BL31 builds (e.g. the
+	 * bananapi m5's) reset the SoC on this SMC.
+	 */
+	if (vpp_probe_en)
+		vpp_probe_en_set(1);
 	vd_layer[0].property_changed = true;
 	vd_layer[1].property_changed = true;
 	vd_layer[2].property_changed = true;
