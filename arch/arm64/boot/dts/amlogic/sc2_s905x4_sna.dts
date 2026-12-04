@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 /*
  * Copyright (c) 2019 Amlogic, Inc. All rights reserved.
+ * onn. Streaming Device 4K pro (SNA/jarvis), based on the SC2 AH212
+ * reference board. Board values were compared with the jarvis
+ * vendor_boot DTB.
  */
 
 /dts-v1/;
@@ -37,7 +40,7 @@
 
 	memory@00000000 {
 		device_type = "memory";
-		linux,usable-memory = <0x0 0x000000 0x0 0x80000000>;
+		linux,usable-memory = <0x0 0x000000 0x0 0xc0000000>;
 	};
 
 	reserved-memory {
@@ -225,7 +228,7 @@
 
 	gpio_leds {
 		compatible = "gpio-leds";
-		status = "okay";
+		status = "disable";
 		pwr_led {
 			label = "pwr_led";
 			gpios = <&gpio GPIOD_11 GPIO_ACTIVE_HIGH>;
@@ -284,10 +287,19 @@
 		tv_mode = <0>;/*1:enable ;0:disable*/
 	};
 
+	sk9822 {
+		compatible = "sdmc, sk9822";
+		dev_name = "sk9822";
+		status = "okay";
+		led_num = <4>;
+		dat_pin = <&gpio GPIOD_4 GPIO_ACTIVE_LOW>;
+		clk_pin = <&gpio GPIOD_11 GPIO_ACTIVE_LOW>;
+	};
+
 	dvb-extern {
 		compatible = "amlogic, dvb-extern";
 		dev_name = "dvb-extern";
-		status = "okay";
+		status = "disabled";
 
 		fe_num = <2>;
 		fe0_demod = "cxd2856";
@@ -313,7 +325,7 @@
 	dvb-demux {
 		compatible = "amlogic sc2, dvb-demux";
 		dev_name = "dvb-demux";
-		status = "okay";
+		status = "disabled";
 
 		reg = <0x0 0xfe000000 0x0 0x480000>;
 
@@ -450,26 +462,27 @@
 		compatible = "amlogic, gpio_keypad";
 		status = "okay";
 		scan_period = <20>;
-		key_num = <2>;
-		key_name = "bluetooth", "mute";
-		key_code = <600 SW_MUTE_DEVICE>;
-		key_type = <EV_KEY EV_SW>;
+		key_num = <3>;
+		key_name = "bluetooth", "mute", "fmr";
+		key_code = <600 SW_MUTE_DEVICE 213>;
+		key_type = <EV_KEY EV_SW EV_KEY>;
 		key-gpios = <&gpio  GPIOD_3  GPIO_ACTIVE_HIGH
-			     &gpio  GPIOE_2  GPIO_ACTIVE_HIGH>;
+			     &gpio  GPIOH_4  GPIO_ACTIVE_HIGH
+			     &gpio  GPIOH_6  GPIO_ACTIVE_HIGH>;
 		detect_mode = <0>;/*0:polling mode, 1:irq mode*/
 	};
 
 	adc_keypad {
 		compatible = "amlogic, adc_keypad";
 		status = "okay";
-		key_name = "vol-", "vol+", "power";
-		key_num = <3>;
+		key_name = "recovery";
+		key_num = <1>;
 		io-channels = <&saradc 0>;
 		io-channel-names = "key-chan-0";
-		key_chan = <0 0 0>;
-		key_code = <114 115 116>;
-		key_val = <630 910 20>; //val=voltage/1800mV*1023
-		key_tolerance = <40 40 40>;
+		key_chan = <0>;
+		key_code = <212>;
+		key_val = <40>; //val=voltage/1800mV*1023
+		key_tolerance = <50>;
 	};
 
 	unifykey{
@@ -813,14 +826,15 @@
 };
 
 &i2c2 {
-	status = "okay";
+	status = "disabled";
 	pinctrl-names="default";
 	pinctrl-0=<&i2c2_pins3>;
 	clock-frequency = <300000>;
 };
 
 &i2c3 {
-	status = "okay";
+	status = "disable";
+	device_id = <2>;
 	pinctrl-names="default";
 	pinctrl-0=<&i2c3_pins2>;
 	clock-frequency = <300000>; /* default 100k */
@@ -1043,7 +1057,6 @@
 		filter_mode = <1>;
 
 		train_sample_count = <0xe>;
-		start_clk_enable = <0>;
 
 		status = "okay";
 	};
@@ -1102,7 +1115,7 @@
 		 */
 		level = <1>;
 
-		status = "disabled";
+		status = "okay";
 	};
 
 	loopbacka:loopback@0 {
@@ -1353,9 +1366,9 @@
 	};
 
 	pdmin: pdmin {
-		mux { /* GPIOC_0, GPIOC_4 */
-			groups = "pdm_din0_c",
-				"pdm_dclk_c";
+		mux { /* GPIOA_14, GPIOA_15 */
+			groups = "pdm_din0_a",
+				"pdm_dclk_a";
 			function = "pdm";
 		};
 	};
@@ -1423,7 +1436,7 @@
 &dwc2_a {
 	status = "okay";
 	/** 0: normal, 1: otg+dwc3 host only, 2: otg+dwc3 device only*/
-	controller-type = <3>;
+	controller-type = <1>;
 };
 
 &dwc3 {
@@ -1438,7 +1451,7 @@
 &usb3_phy_v2 {
 	status = "okay";
 	portnum = <1>;
-	otg = <1>;
+	otg = <0>;
 	/*gpio-vbus-power = "GPIOH_6";*/
 	/*gpios = <&gpio GPIOH_6 GPIO_ACTIVE_HIGH>;*/
 };
@@ -1478,7 +1491,7 @@
 
 /* SD card */
 &sd_emmc_b {
-	status = "disabled";
+	status = "okay";
 	pinctrl-0 = <&sdcard_pins>;
 	pinctrl-1 = <&sdcard_clk_gate_pins>;
 	pinctrl-2 = <&sd_1bit_pins>;
@@ -1549,7 +1562,7 @@
 };
 
 &ir {
-	status = "okay";
+	status = "disabled";
 	pinctrl-0 = <&remote_pins>;
 	pinctrl-names = "default";
 };
@@ -1702,7 +1715,7 @@
 };
 
 &drm_amcvbsout {
-	status = "okay";
+	status = "disabled";
 };
 
 &drm_lcd {
@@ -1711,6 +1724,7 @@
 
 &amhdmitx {
 	status = "okay";
+	enable_hdr10plus = <1>;
 };
 
 /*if you want to use vdin just modify status to "ok"*/
@@ -1782,4 +1796,84 @@
 	cm_en = <0>;/*1:enable ;0:disable*/
 	/*0: 709/601  1: bt2020*/
 	tx_op_color_primary = <0>;
+	enable_hdr10plus = <1>;
+};
+
+&amlogic_codec {
+	mono-output = <1>;
+};
+
+&custom_maps {
+	map_num = <1>;
+	/delete-property/ map1;
+	/delete-property/ map2;
+	/delete-property/ map3;
+	/delete-node/ map_1;
+	/delete-node/ map_2;
+	/delete-node/ map_3;
+};
+
+&map_0 {
+	customcode = <0xf708>;
+	size = <60>;
+	keymap = <REMOTE_KEY(0x10, KEY_0)
+		REMOTE_KEY(0x11, KEY_1)
+		REMOTE_KEY(0x12, KEY_2)
+		REMOTE_KEY(0x13, KEY_3)
+		REMOTE_KEY(0x14, KEY_4)
+		REMOTE_KEY(0x15, KEY_5)
+		REMOTE_KEY(0x16, KEY_6)
+		REMOTE_KEY(0x17, KEY_7)
+		REMOTE_KEY(0x18, KEY_8)
+		REMOTE_KEY(0x19, KEY_9)
+		REMOTE_KEY(0x1F, KEY_ENTER)
+		REMOTE_KEY(0x20, KEY_F3)
+		REMOTE_KEY(0x50, KEY_F4)
+		REMOTE_KEY(0x40, KEY_F5)
+		REMOTE_KEY(0x4D, KEY_F6)
+		REMOTE_KEY(0x96, KEY_F7)
+		REMOTE_KEY(0x29, KEY_F8)
+		REMOTE_KEY(0x77, KEY_F9)
+		REMOTE_KEY(0x78, KEY_F10)
+		REMOTE_KEY(0x88, KEY_F11)
+		REMOTE_KEY(0x30, KEY_BACKSPACE)
+		REMOTE_KEY(0x06, KEY_PROPS)
+		REMOTE_KEY(0x28, KEY_UNDO)
+		REMOTE_KEY(0x00, KEY_UP)
+		REMOTE_KEY(0x01, KEY_DOWN)
+		REMOTE_KEY(0x03, KEY_LEFT)
+		REMOTE_KEY(0x02, KEY_RIGHT)
+		REMOTE_KEY(0x53, KEY_LEFTMETA)
+		REMOTE_KEY(0x51, KEY_PAGEUP)
+		REMOTE_KEY(0x52, KEY_PAGEDOWN)
+		REMOTE_KEY(0x07, KEY_PAUSE)
+		REMOTE_KEY(0x98, KEY_HANGEUL)
+		REMOTE_KEY(0x59, KEY_HANJA)
+		REMOTE_KEY(0x1B, KEY_SCALE)
+		REMOTE_KEY(0x04, KEY_KPCOMMA)
+		REMOTE_KEY(0x0A, KEY_POWER)
+		REMOTE_KEY(0x81, KEY_TAB)
+		REMOTE_KEY(0x0D, KEY_MUTE)
+		REMOTE_KEY(0x0C, KEY_HOMEPAGE)
+		REMOTE_KEY(0x1E, KEY_FRONT)
+		REMOTE_KEY(0x80, KEY_COPY)
+		REMOTE_KEY(0x95, KEY_OPEN)
+		REMOTE_KEY(0x54, KEY_PASTE)
+		REMOTE_KEY(0x79, KEY_FIND)
+		REMOTE_KEY(0x4F, KEY_A)
+		REMOTE_KEY(0x97, KEY_B)
+		REMOTE_KEY(0x92, KEY_C)
+		REMOTE_KEY(0x4C, KEY_D)
+		REMOTE_KEY(0x93, KEY_CUT)
+		REMOTE_KEY(0x1C, KEY_BACK)
+		REMOTE_KEY(0x58, KEY_VOLUMEUP)
+		REMOTE_KEY(0x5D, KEY_VOLUMEDOWN)
+		REMOTE_KEY(0x05, KEY_RED)
+		REMOTE_KEY(0x09, KEY_GREEN)
+		REMOTE_KEY(0x42, KEY_YELLOW)
+		REMOTE_KEY(0x43, KEY_BLUE)
+		REMOTE_KEY(0x1A, KEY_MENU)
+		REMOTE_KEY(0x44, KEY_REWIND)
+		REMOTE_KEY(0x45, KEY_FASTFORWARD)
+		REMOTE_KEY(0x55, KEY_CALC)>;
 };
