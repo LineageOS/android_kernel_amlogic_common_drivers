@@ -914,6 +914,25 @@
 		};
 	};
 
+	aocec: aocec {
+		compatible = "amlogic, amlogic-aocec";
+		device_name = "aocec";
+		status = "disabled";
+		vendor_id = <0x000000>;
+		cec_osd_string = "MBox"; /* Max Chars: 14 */
+		cec_version = <5>; /* 5: 1.4, 6: 2.0 */
+		port_num = <1>;
+		output = <1>;
+		arc_port_mask = <0x0>;
+		interrupts = <GIC_SPI 199 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "hdmi_aocec";
+		pinctrl-names = "default";
+		pinctrl-0 = <&aocec_pins>;
+		reg = <0x0 0xc810023c 0x0 0x4>,
+		      <0x0 0xc8100000 0x0 0x200>;
+		reg-names = "ao_exit", "ao";
+	};
+
 	fb: fb {
 		compatible = "amlogic, fb-gxl";
 		dev_name = "meson-fb";
@@ -993,6 +1012,40 @@
 		compatible = "amlogic, video_composer";
 		dev_name = "video_composer";
 		status = "okay";
+	};
+
+	amvecm: amvecm {
+		compatible = "amlogic, vecm";
+		dev_name = "aml_vecm";
+		status = "disabled";
+		gamma_en = <0>; /* 1: enabled, 0: disabled */
+		wb_en = <0>; /* 1: enabled, 0: disabled */
+		cm_en = <0>; /* 1: enabled, 0: disabled */
+	};
+
+	vdin0: vdin0 {
+		compatible = "amlogic, vdin";
+		dev_name = "vdin0";
+		status = "disabled";
+		reserve-iomap = "true";
+		flag_cma = <1>; /* 1: share with codec_mm, 0: cma alone */
+		cma_size = <20>; /* MiB */
+		interrupts = <GIC_SPI 83 IRQ_TYPE_EDGE_RISING>;
+		rdma-irq = <2>;
+		vdin_id = <0>;
+		tv_bit_mode = <1>; /* bit0: 8bit, bit1: 9bit, bit2: 10bit */
+	};
+
+	vdin1: vdin1 {
+		compatible = "amlogic, vdin";
+		dev_name = "vdin1";
+		status = "disabled";
+		reserve-iomap = "true";
+		flag_cma = <0>; /* 1: share with codec_mm, 0: cma alone */
+		interrupts = <GIC_SPI 85 IRQ_TYPE_EDGE_RISING>;
+		rdma-irq = <4>;
+		vdin_id = <1>;
+		tv_bit_mode = <1>; /* bit0: 8bit, bit1: 9bit, bit2: 10bit */
 	};
 
 	ge2d {
@@ -1188,6 +1241,13 @@
 			groups = "remote_input_ao";
 			function = "remote_input_ao";
 			bias-disable;
+		};
+	};
+
+	aocec_pins: ao_cec {
+		mux {
+			groups = "ao_cec";
+			function = "cec_ao";
 		};
 	};
 }; /* end of pinctrl_aobus */
