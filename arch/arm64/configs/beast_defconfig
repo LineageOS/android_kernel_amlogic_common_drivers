@@ -1,0 +1,3 @@
+# The stock u-boot passes more boot parameters than the default
+# INIT_ENV_ARG_LIMIT allows.
+CONFIG_AUGMENT_ARG_LIMIT=y
