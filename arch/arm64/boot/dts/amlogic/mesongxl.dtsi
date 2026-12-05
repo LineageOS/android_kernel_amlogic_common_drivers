@@ -47,6 +47,7 @@
 			enable-method = "psci";
 			next-level-cache = <&l2>;
 			clocks = <&scpi_dvfs 0>;
+			dynamic-power-coefficient = <140>;
 			#cooling-cells = <2>;
 		};
 
@@ -57,6 +58,7 @@
 			enable-method = "psci";
 			next-level-cache = <&l2>;
 			clocks = <&scpi_dvfs 0>;
+			dynamic-power-coefficient = <140>;
 			#cooling-cells = <2>;
 		};
 
@@ -67,6 +69,7 @@
 			enable-method = "psci";
 			next-level-cache = <&l2>;
 			clocks = <&scpi_dvfs 0>;
+			dynamic-power-coefficient = <140>;
 			#cooling-cells = <2>;
 		};
 
@@ -77,6 +80,7 @@
 			enable-method = "psci";
 			next-level-cache = <&l2>;
 			clocks = <&scpi_dvfs 0>;
+			dynamic-power-coefficient = <140>;
 			#cooling-cells = <2>;
 		};
 
@@ -283,29 +287,95 @@
 		};
 	};
 
+	meson_cooldev: meson-cooldev {
+		compatible = "amlogic, meson-cooldev";
+		status = "okay";
+
+		cooling_devices {
+			cpucore_cool {
+				cluster_core_num = <3>;
+				cluster_cores = <1 2 3>;
+				node_name = "cpucore_cool0";
+				device_type = "cpucore";
+			};
+
+			gpufreq_cool {
+				dyn_coeff = <437>;
+				node_name = "mali";
+				device_type = "gpufreq";
+			};
+
+			gpucore_cool {
+				node_name = "gpucore_cool0";
+				device_type = "gpucore";
+			};
+		};
+
+		cpucore_cool0: cpucore_cool0 {
+			#cooling-cells = <2>; /* min followed by max */
+		};
+
+		gpucore_cool0: gpucore_cool0 {
+			#cooling-cells = <2>; /* min followed by max */
+		};
+	};
+
 	thermal-zones {
 		soc_thermal: soc_thermal {
-			polling-delay-passive = <250>;
+			polling-delay-passive = <100>;
 			polling-delay = <1000>;
+			sustainable-power = <2150>;
 			thermal-sensors = <&scpi_sensors 0>;
 
 			trips {
-				soc_passive: soc-passive {
-					temperature = <80000>;
-					hysteresis = <2000>;
+				soc_switch_on: trip-point@0 {
+					temperature = <70000>;
+					hysteresis = <1000>;
 					type = "passive";
 				};
 
-				soc_hot: soc-hot {
-					temperature = <90000>;
-					hysteresis = <2000>;
+				soc_control: trip-point@1 {
+					temperature = <80000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+
+				soc_hot: trip-point@2 {
+					temperature = <85000>;
+					hysteresis = <5000>;
 					type = "hot";
 				};
 
-				soc_critical: soc-critical {
+				soc_critical: trip-point@3 {
 					temperature = <110000>;
-					hysteresis = <2000>;
+					hysteresis = <1000>;
 					type = "critical";
+				};
+			};
+
+			cooling-maps {
+				cpufreq_cooling_map {
+					trip = <&soc_control>;
+					cooling-device = <&CPU0 0 4>;
+					contribution = <1024>;
+				};
+
+				cpucore_cooling_map {
+					trip = <&soc_control>;
+					cooling-device = <&cpucore_cool0 0 3>;
+					contribution = <1024>;
+				};
+
+				gpufreq_cooling_map {
+					trip = <&soc_control>;
+					cooling-device = <&gpu 0 4>;
+					contribution = <1024>;
+				};
+
+				gpucore_cooling_map {
+					trip = <&soc_control>;
+					cooling-device = <&gpucore_cool0 0 2>;
+					contribution = <1024>;
 				};
 			};
 		};
