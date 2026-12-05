@@ -22,12 +22,15 @@
 #define DEFAULT_SCAN_PERION	20
 #define	DEFAULT_POLL_MODE	0
 #define KEY_JITTER_COUNT	1
+#define LONG_PRESS_MS		400
 
 struct pin_desc {
 	int current_status;
 	struct gpio_desc *desc;
 	int irq_num;
 	u32 code;
+	u32 long_code;
+	unsigned long press_jiffies;
 	u32 key_type;
 	const char *name;
 	int count;
@@ -55,13 +58,44 @@ static irqreturn_t gpio_irq_handler(int irq, void *data)
 	return IRQ_HANDLED;
 }
 
+/*
+ * A key with a long press code reports nothing when pressed. On release
+ * it reports a press and release of its code, or of its long press code
+ * if it was held for at least LONG_PRESS_MS.
+ */
+static void report_long_press_key(struct gpio_keypad *keypad,
+				  struct pin_desc *key)
+{
+	u32 code;
+
+	if (!key->current_status) {
+		key->press_jiffies = jiffies;
+		return;
+	}
+
+	if (time_after_eq(jiffies, key->press_jiffies +
+			  msecs_to_jiffies(LONG_PRESS_MS)))
+		code = key->long_code;
+	else
+		code = key->code;
+
+	input_event(keypad->input_dev, key->key_type, code, 1);
+	input_sync(keypad->input_dev);
+	input_event(keypad->input_dev, key->key_type, code, 0);
+	input_sync(keypad->input_dev);
+
+	dev_dbg(&keypad->input_dev->dev, "key %d pressed.\n", code);
+}
+
 static void report_key_code(struct gpio_keypad *keypad, int gpio_val)
 {
 	struct pin_desc *key = keypad->current_key;
 
 	if (key->count >= KEY_JITTER_COUNT) {
 		key->current_status = gpio_val;
-		if (key->current_status) {
+		if (key->long_code) {
+			report_long_press_key(keypad, key);
+		} else if (key->current_status) {
 			input_event(keypad->input_dev, key->key_type,
 				    key->code, 0);
 
@@ -303,6 +337,12 @@ static int meson_gpio_kp_probe(struct platform_device *pdev)
 		if (ret)
 			keypad->key[i].key_type = EV_KEY;
 
+		ret = of_property_read_u32_index(pdev->dev.of_node,
+						 "long_press_code", i,
+						 &keypad->key[i].long_code);
+		if (ret)
+			keypad->key[i].long_code = 0;
+
 		ret = of_property_read_string_index(pdev->dev.of_node,
 						    "key_name", i,
 						    &keypad->key[i].name);
@@ -331,6 +371,10 @@ static int meson_gpio_kp_probe(struct platform_device *pdev)
 	for (i = 0; i < keypad->key_size; i++) {
 		input_set_capability(input_dev, keypad->key[i].key_type,
 				     keypad->key[i].code);
+		if (keypad->key[i].long_code)
+			input_set_capability(input_dev,
+					     keypad->key[i].key_type,
+					     keypad->key[i].long_code);
 
 		dev_dbg(&pdev->dev, "%s key(%d) type(0x%x) registered.\n",
 			 keypad->key[i].name, keypad->key[i].code,
