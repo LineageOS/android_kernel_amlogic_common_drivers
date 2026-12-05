@@ -6,13 +6,12 @@
 /dts-v1/;
 
 #include "mesongxl.dtsi"
-#include "remote-khadas-12btns.dtsi"
-#include "partition_mbox_normal_P_64.dtsi"
+#include "partition_mbox_normal_P_32_sei.dtsi"
 
 / {
-	model = "Khadas VIM";
-	amlogic-dt-id = "gxl_kvim";
-	compatible = "khadas,vim", "amlogic,s905x", "amlogic,meson-gxl";
+	model = "Google ADT-2";
+	amlogic-dt-id = "gxl_sei210_2g";
+	compatible = "google,beast", "amlogic,s905x", "amlogic,meson-gxl";
 	interrupt-parent = <&gic>;
 	#address-cells = <2>;
 	#size-cells = <2>;
@@ -24,13 +23,7 @@
 		serial3 = &uart_C;
 		serial4 = &uart_AO_B;
 		mmc0 = &sd_emmc_c;
-		mmc1 = &sd_emmc_b;
 		mmc2 = &sd_emmc_a;
-		i2c0 = &i2c0;
-		i2c1 = &i2c1;
-		i2c2 = &i2c2;
-		i2c3 = &i2c3;
-		i2c4 = &i2c_AO;
 	};
 
 	ion_dev {
@@ -57,7 +50,7 @@
 		compatible = "amlogic, deinterlace";
 		status = "okay";
 		/* 0: reserved, 1: cma, 4: codec_mm */
-		flag_cma = <4>;
+		flag_cma = <1>;
 		memory-region = <&di_cma_reserved>;
 		interrupts = <GIC_SPI 46 IRQ_TYPE_EDGE_RISING>,
 			     <GIC_SPI 6 IRQ_TYPE_EDGE_RISING>;
@@ -167,7 +160,7 @@
 		codec_mm_cma: linux,codec_mm_cma {
 			compatible = "shared-dma-pool";
 			reusable;
-			size = <0x0 0x15c00000>;
+			size = <0x0 0x13400000>;
 			alignment = <0x0 0x400000>;
 			linux,contiguous-region;
 		};
@@ -186,7 +179,7 @@
 		di_cma_reserved: linux,di_cma {
 			compatible = "shared-dma-pool";
 			reusable;
-			size = <0x0 0x0>;
+			size = <0x0 0x2000000>;
 			alignment = <0x0 0x400000>;
 		};
 
@@ -209,7 +202,6 @@
 		dev_name = "bt-dev";
 		status = "okay";
 		reset-gpios = <&gpio GPIOX_17 GPIO_ACTIVE_HIGH>;
-		btwakeup-gpios = <&gpio GPIOX_18 GPIO_ACTIVE_HIGH>;
 	};
 
 	wifi {
@@ -219,7 +211,6 @@
 		interrupt-gpios = <&gpio GPIOX_7 GPIO_ACTIVE_HIGH>;
 		irq_trigger_type = "IRQF_TRIGGER_LOW";
 		power_on-gpios = <&gpio GPIOX_6 GPIO_ACTIVE_HIGH>;
-		wifi_static_buf = <1>;
 		pinctrl-names = "default";
 		pinctrl-0 = <&pwm_e_pins>;
 		pwm_config = <&wifi_pwm_conf>;
@@ -238,11 +229,23 @@
 		};
 	};
 
+	gpio_keypad {
+		compatible = "amlogic, gpio_keypad";
+		status = "okay";
+		scan_period = <20>;
+		key_num = <1>;
+		key_name = "DPAD_DOWN";
+		key_code = <KEY_DOWN>;
+		key-gpios = <&gpio_ao GPIOAO_2 GPIO_ACTIVE_HIGH>;
+		/* 0: polling, 1: irq */
+		detect_mode = <0>;
+	};
+
 	unifykey {
 		compatible = "amlogic,unifykey";
 		status = "okay";
 
-		unifykey-num = <18>;
+		unifykey-num = <17>;
 		unifykey-index-0 = <&keysn_0>;
 		unifykey-index-1 = <&keysn_1>;
 		unifykey-index-2 = <&keysn_2>;
@@ -260,7 +263,6 @@
 		unifykey-index-14 = <&keysn_14>;
 		unifykey-index-15 = <&keysn_15>;
 		unifykey-index-16 = <&keysn_16>;
-		unifykey-index-17 = <&keysn_17>;
 
 		keysn_0: key_0 {
 			key-name = "usid";
@@ -350,11 +352,6 @@
 			key-device = "secure";
 			key-permit = "read", "write", "del";
 		};
-		keysn_17: key_17 {
-			key-name = "oemkey";
-			key-device = "normal";
-			key-permit = "read", "write", "del";
-		};
 	};
 };
 
@@ -375,26 +372,6 @@
 	status = "okay";
 };
 
-&i2c0 {
-	status = "okay";
-	pinctrl-names = "default";
-	pinctrl-0 = <&a_i2c_master>;
-	clock-frequency = <400000>;
-};
-
-&i2c1 {
-	status = "okay";
-	pinctrl-names = "default";
-	pinctrl-0 = <&b_i2c_master>;
-	clock-frequency = <100000>;
-
-	rtc@51 {
-		compatible = "haoyu,hym8563";
-		reg = <0x51>;
-		#clock-cells = <0>;
-	};
-};
-
 &sd_emmc_c {
 	status = "okay";
 	pinctrl-0 = <&emmc_pins>, <&emmc_ds_pins>;
@@ -407,19 +384,6 @@
 	disable-wp;
 	mmc-ddr-1_8v;
 	mmc-hs200-1_8v;
-};
-
-&sd_emmc_b {
-	status = "okay";
-	pinctrl-0 = <&sdcard_pins>;
-	pinctrl-1 = <&sdcard_clk_gate_pins>;
-	pinctrl-2 = <&sd_1bit_pins>;
-	pinctrl-names = "sd_default", "clk-gate", "sd_1bit_pins";
-	bus-width = <4>;
-	cap-sd-highspeed;
-	max-frequency = <50000000>;
-	disable-wp;
-	cd-gpios = <&gpio CARD_6 GPIO_ACTIVE_HIGH>;
 };
 
 &sd_emmc_a {
@@ -471,4 +435,14 @@
 
 &dwc2_a {
 	status = "okay";
+};
+
+&wdt {
+	status = "disabled";
+};
+
+&gpu {
+	/* gpu max freq is 500M */
+	tbl = <&clk125_cfg &clk285_cfg &clk400_cfg
+	       &clk500_cfg &clk500_cfg &clk500_cfg &clk500_cfg>;
 };
