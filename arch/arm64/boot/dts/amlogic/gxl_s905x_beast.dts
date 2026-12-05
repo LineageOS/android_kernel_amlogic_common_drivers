@@ -236,6 +236,7 @@
 		key_num = <1>;
 		key_name = "DPAD_DOWN";
 		key_code = <KEY_DOWN>;
+		long_press_code = <KEY_ENTER>;
 		key-gpios = <&gpio_ao GPIOAO_2 GPIO_ACTIVE_HIGH>;
 		/* 0: polling, 1: irq */
 		detect_mode = <0>;
