@@ -183,6 +183,14 @@
 			alignment = <0x0 0x400000>;
 		};
 
+		vdin1_cma_reserved: linux,vdin1_cma {
+			compatible = "shared-dma-pool";
+			reusable;
+			/* 1920x1080 YUV422 8-bit, 5 buffers */
+			size = <0x0 0x1400000>;
+			alignment = <0x0 0x400000>;
+		};
+
 		ramoops@0x07400000 {
 			compatible = "ramoops";
 			reg = <0x0 0x07400000 0x0 0x00100000>;
@@ -414,6 +422,24 @@
 
 &amhdmitx {
 	status = "okay";
+};
+
+&aocec {
+	status = "okay";
+	cec_osd_string = "ADT-2";
+};
+
+&amvecm {
+	status = "okay";
+};
+
+&vdin0 {
+	status = "okay";
+};
+
+&vdin1 {
+	status = "okay";
+	memory-region = <&vdin1_cma_reserved>;
 };
 
 &ir {
