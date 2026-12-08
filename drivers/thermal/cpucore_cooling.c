@@ -150,7 +150,7 @@ static int cpucore_get_requested_power(struct thermal_cooling_device *cdev,
 {
 	struct thermal_instance *instance;
 
-	mutex_lock(&cdev->lock);
+	/* The power allocator calls this with cdev->lock already held */
 	list_for_each_entry(instance, &cdev->thermal_instances, cdev_node) {
 		if (!cdev->ops || !cdev->ops->set_cur_state)
 			continue;
@@ -158,7 +158,6 @@ static int cpucore_get_requested_power(struct thermal_cooling_device *cdev,
 		if (*power > instance->upper)
 			*power = instance->upper;
 	}
-	mutex_unlock(&cdev->lock);
 
 	return 0;
 }
