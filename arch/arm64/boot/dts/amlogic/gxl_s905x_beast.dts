@@ -363,6 +363,9 @@
 &uart_A {
 	status = "okay";
 	uart_for_bt = <1>;
+	/* xtal/3 is 6.7% off at the 1.5 Mbaud that BT uses, clk81 is 0.8% */
+	clocks = <&clkc CLKID_CLK81
+		  &clkc CLKID_UART0>;
 };
 
 &efuse {
