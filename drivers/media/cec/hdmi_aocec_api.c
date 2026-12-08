@@ -1013,7 +1013,9 @@ static void ao_ceca_init(void)
 #ifndef CONFIG_AMLOGIC_ZAPPER_CUT
 	unsigned int reg;
 
-	if (cec_dev->plat_data->chip_id > CEC_CHIP_TXL &&
+	/* GXL and GXM need the 32k clock set up too, as on 4.9 */
+	if ((cec_dev->plat_data->chip_id <= CEC_CHIP_GXM ||
+	     cec_dev->plat_data->chip_id > CEC_CHIP_TXL) &&
 	    cec_dev->plat_data->chip_id < CEC_CHIP_A1) {
 		if (cec_dev->plat_data->ee_to_ao) {
 			/*ao cec a set clk*/
