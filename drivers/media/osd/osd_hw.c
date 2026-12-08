@@ -15433,6 +15433,14 @@ void osd_init_hw(u32 logo_loaded, u32 osd_probe,
 		set_force_save_frames(idx);
 		#endif
 	}
+	/*
+	 * scan_mode[] is zero-initialized, which is SCAN_MODE_INTERLACE,
+	 * and osd_update_scan_mode() no longer writes it back, so derive
+	 * it from the encoder the bootloader left running. Otherwise OSD1
+	 * on OSD_NORMAL parts is programmed interlaced on a progressive
+	 * output until free scale is toggled, and scans out nothing.
+	 */
+	osd_init_scan_mode();
 	osd_hw_init(logo_loaded);
 	/* hwc_enable == 0 handler */
 #ifdef CONFIG_AMLOGIC_MEDIA_FB_OSD_SYNC_FENCE
