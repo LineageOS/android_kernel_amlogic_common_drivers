@@ -424,6 +424,11 @@
 	status = "okay";
 };
 
+&aocec {
+	status = "okay";
+	cec_osd_string = "ADT-2";
+};
+
 &ir {
 	status = "okay";
 	pinctrl-0 = <&remote_pins>;
