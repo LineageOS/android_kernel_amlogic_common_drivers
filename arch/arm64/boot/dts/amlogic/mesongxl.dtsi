@@ -123,8 +123,8 @@
 		compatible = "amlogic, pm";
 		status = "okay";
 		device_name = "aml_pm";
-		debug_reg = <0xc81000a8>;
-		exit_reg = <0xc810023c>;
+		reg = <0x0 0xc81000a8 0x0 0x4>, /* Debug reg */
+			<0x0 0xc810023c 0x0 0x4>; /* Exit reg */
 	};
 
 	secmon {
