@@ -158,15 +158,20 @@ void optee_release_supp(struct tee_context *ctx)
 	struct optee *optee = tee_get_drvdata(ctx->teedev);
 
 	optee_release_helper(ctx, optee_close_session_helper);
-	if (optee->scan_bus_wq) {
-		destroy_workqueue(optee->scan_bus_wq);
-		optee->scan_bus_wq = NULL;
-	}
+	/*
+	 * Don't wait for the bus scan here, it may be waiting for this
+	 * supplicant, releasing it below fails its pending request.
+	 */
 	optee_supp_release(&optee->supp);
 }
 
 void optee_remove_common(struct optee *optee)
 {
+	if (optee->scan_bus_wq) {
+		destroy_workqueue(optee->scan_bus_wq);
+		optee->scan_bus_wq = NULL;
+	}
+
 	/* Unregister OP-TEE specific client devices on TEE bus */
 	optee_unregister_devices();
 
