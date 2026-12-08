@@ -75,8 +75,10 @@ static struct sg_table
 	bool gpu_access = false;
 	bool skip_realloc = false;
 
+	/* Utgard GPUs, like the GXL Mali-450, probe as <addr>.mali */
 	if (strstr(dev_name(attachment->dev), "bifrost") ||
-		strstr(dev_name(attachment->dev), "valhall")) {
+		strstr(dev_name(attachment->dev), "valhall") ||
+		strstr(dev_name(attachment->dev), "mali")) {
 		gpu_access = true;
 	}
 
