@@ -2952,7 +2952,36 @@
 	};
 };
 
+/ {
+	gpu_opp_table: opp-table-gpu {
+		compatible = "operating-points-v2";
+
+		opp-285714285 {
+			opp-hz = /bits/ 64 <285714285>;
+			opp-microvolt = <1150000>;
+		};
+		opp-400000000 {
+			opp-hz = /bits/ 64 <400000000>;
+			opp-microvolt = <1150000>;
+		};
+		opp-500000000 {
+			opp-hz = /bits/ 64 <500000000>;
+			opp-microvolt = <1150000>;
+		};
+		opp-666666666 {
+			opp-hz = /bits/ 64 <666666666>;
+			opp-microvolt = <1150000>;
+		};
+		opp-846000000 {
+			opp-hz = /bits/ 64 <846000000>;
+			opp-microvolt = <1150000>;
+		};
+	};
+};
+
 &gpu{
+	operating-points-v2 = <&gpu_opp_table>;
+
 	clocks = <&clkc CLKID_MALI>;
 	clock-names = "gpu_mux";
 
