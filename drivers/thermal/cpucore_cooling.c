@@ -9,6 +9,7 @@
 #include <linux/err.h>
 #include <linux/slab.h>
 #include <linux/cpu.h>
+#include <linux/workqueue.h>
 #include "cpucore_cooling.h"
 #include <linux/cpumask.h>
 #include <linux/amlogic/meson_cooldev.h>
@@ -78,7 +79,8 @@ static int cpucore_set_cur_state(struct thermal_cooling_device *cdev,
 				continue;
 			cpu = cpumask_last(cpucore_dev->offline[i]);
 			pr_debug("[%s]online cpu%d\n", cdev->type, cpu);
-			add_cpu(cpu);
+			cpumask_clear_cpu(cpu, &cpucore_dev->pending_down);
+			cpumask_set_cpu(cpu, &cpucore_dev->pending_up);
 			cpumask_clear_cpu(cpu, cpucore_dev->offline[i]);
 			cpumask_set_cpu(cpu, cpucore_dev->online[i]);
 			break;
@@ -92,7 +94,8 @@ static int cpucore_set_cur_state(struct thermal_cooling_device *cdev,
 			if (cpu == nr_cpu_ids)
 				continue;
 			pr_debug("[%s]offline cpu%d\n", cdev->type, cpu);
-			remove_cpu(cpu);
+			cpumask_clear_cpu(cpu, &cpucore_dev->pending_up);
+			cpumask_set_cpu(cpu, &cpucore_dev->pending_down);
 			cpumask_set_cpu(cpu, cpucore_dev->offline[i]);
 			cpumask_clear_cpu(cpu, cpucore_dev->online[i]);
 			break;
@@ -102,7 +105,28 @@ static int cpucore_set_cur_state(struct thermal_cooling_device *cdev,
 		break;
 	}
 
+	/*
+	 * Hotplug from a worker: this runs under the thermal zone lock, and
+	 * possibly under the hotplug read lock while cpufreq registers its
+	 * cooling device, so a synchronous remove_cpu() deadlocks.
+	 */
+	queue_work(system_unbound_wq, &cpucore_dev->hotplug_work);
+
 	return 0;
+}
+
+static void cpucore_hotplug_work(struct work_struct *work)
+{
+	struct cpucore_cooling_device *cpucore_dev =
+		container_of(work, struct cpucore_cooling_device, hotplug_work);
+	int cpu;
+
+	for_each_possible_cpu(cpu) {
+		if (cpumask_test_and_clear_cpu(cpu, &cpucore_dev->pending_down))
+			remove_cpu(cpu);
+		if (cpumask_test_and_clear_cpu(cpu, &cpucore_dev->pending_up))
+			add_cpu(cpu);
+	}
 }
 
 static int calculate_hotstep(struct thermal_instance *instance)
@@ -250,6 +274,7 @@ cpucore_cooling_register(struct device_node *np,
 
 	if (setup_cooling_params(cpucore_cdev, child))
 		goto free;
+	INIT_WORK(&cpucore_cdev->hotplug_work, cpucore_hotplug_work);
 
 	cool_dev = thermal_of_cooling_device_register(np, "thermal-cpucore-0", cpucore_cdev,
 						      &cpucore_cooling_ops);
@@ -285,6 +310,7 @@ void cpucore_cooling_unregister(struct thermal_cooling_device *cdev)
 	cpucore_dev = cdev->devdata;
 
 	thermal_cooling_device_unregister(cpucore_dev->cool_dev);
+	cancel_work_sync(&cpucore_dev->hotplug_work);
 	kfree(cpucore_dev);
 }
 EXPORT_SYMBOL_GPL(cpucore_cooling_unregister);

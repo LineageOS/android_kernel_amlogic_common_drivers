@@ -34,6 +34,9 @@ struct cpucore_cooling_device {
 	struct thermal_cooling_device *cool_dev;
 	int hotstep;
 	int setstep;
+	struct cpumask pending_up;
+	struct cpumask pending_down;
+	struct work_struct hotplug_work;
 };
 
 struct thermal_cooling_device *cpucore_cooling_register(struct device_node *np,
