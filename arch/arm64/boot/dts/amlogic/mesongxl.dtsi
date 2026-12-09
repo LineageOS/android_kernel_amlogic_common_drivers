@@ -707,6 +707,14 @@
 					gpio-ranges = <&pinctrl_periphs 0 0 100>;
 				};
 			};
+
+			rng {
+				compatible = "amlogic,meson-rng";
+				reg = <0x0 0x0 0x0 0x4>;
+				clocks = <&clkc CLKID_RNG0>;
+				clock-names = "core";
+				quality = /bits/ 16 <1000>;
+			};
 		}; /* end of periphs */
 
 		hiubus: hiubus@c883c000 {
