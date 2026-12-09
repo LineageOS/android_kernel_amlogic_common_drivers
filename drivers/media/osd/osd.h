@@ -1053,6 +1053,7 @@ struct hw_para_s {
 	u32 afbc_status_err_reset;
 	u32 afbc_use_latch;
 	u32 hwc_enable[VIU_COUNT];
+	bool close_req_fds;
 	u32 osd_use_latch[HW_OSD_COUNT];
 	u32 hw_cursor_en;
 	u32 hw_rdma_en;

@@ -944,6 +944,8 @@
 		scale_mode = <1>;
 		/** 0:VPU free scale 1:OSD free scale 2:OSD super scale */
 		display_size_default = <1920 1080 1920 3240 32>;
+		/* The GX HWC leaves its sync request fds to the driver */
+		close_req_fds;
 	};
 
 	meson_uvm {
