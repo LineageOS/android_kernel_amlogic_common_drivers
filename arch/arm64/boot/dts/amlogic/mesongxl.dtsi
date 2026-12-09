@@ -845,6 +845,8 @@
 		compatible = "amlogic, vout";
 		dev_name = "vout";
 		status = "okay";
+		interrupts = <GIC_SPI 3 IRQ_TYPE_EDGE_RISING>;
+		interrupt-names = "vsync";
 		fr_policy = <0>;
 	};
 
