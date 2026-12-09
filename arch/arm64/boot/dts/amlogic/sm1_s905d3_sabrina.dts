@@ -918,6 +918,8 @@
 		bc_sw_open-gpio = <&gpio GPIOH_6 GPIO_ACTIVE_HIGH>;
 		bc_chg_aln-gpio = <&gpio GPIOH_7 GPIO_ACTIVE_HIGH>;
 		bc_chg_det-gpio = <&gpio GPIOH_8 GPIO_ACTIVE_HIGH>;
+		typec_power_supply = <&rt1711h>;
+		#thermal-sensor-cells = <0>;
 	};
 
 	thermistor_ddr: thermistor@0 {
@@ -1247,6 +1249,19 @@
 				gpufreq_cooling_map1 {
 					trip = <&skin_trip1>;
 					cooling-device = <&gpu 2 2>;
+				};
+			};
+		};
+
+		usb_power_vthermal: usb_power_vthermal {
+			polling-delay = <2000>;
+			polling-delay-passive = <1000>;
+			thermal-sensors = <&usb_power_monitor>;
+			trips {
+				usb_power_low: trip-point@0 {
+					temperature = <(-2500000)>;
+					hysteresis = <0>;
+					type = "passive";
 				};
 			};
 		};
