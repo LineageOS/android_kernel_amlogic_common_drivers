@@ -49,7 +49,7 @@ struct alloc_page_pcp alloc_kthread_array[ALLOC_PAGE_NUM_KTHREAD];
 
 unsigned long aml_alloc_pages_array(gfp_t gfp, unsigned long nr_pages, struct page **page_array)
 {
-	int cpu, cpus, i = 0, j = 0, k = 0, ret = 0, enomem = 0, einv = 0;
+	int cpu, nr_tasks, i = 0, j = 0, k = 0, ret = 0, enomem = 0, einv = 0;
 	atomic_t ok;
 	unsigned long flags;
 	struct alloc_page_pcp *work;
@@ -57,10 +57,12 @@ unsigned long aml_alloc_pages_array(gfp_t gfp, unsigned long nr_pages, struct pa
 
 	mutex_lock(&alloc_page_mutex);
 
-	cpus = num_online_cpus() - 1;
+	/* Leave a CPU to the caller, and wait only for the tasks started */
+	nr_tasks = clamp_t(int, num_online_cpus() - 1, 1, ALLOC_PAGE_NUM_KTHREAD);
 
 	if (nr_pages > max_count) {
 		pr_err("nr pages too large: %ld > max(%d)\n", nr_pages, max_count);
+		mutex_unlock(&alloc_page_mutex);
 		return -ENOMEM;
 	}
 
@@ -81,18 +83,14 @@ unsigned long aml_alloc_pages_array(gfp_t gfp, unsigned long nr_pages, struct pa
 
 	atomic_set(&ok, 0);
 	local_irq_save(flags);
-	for (cpu = 0; cpu < ALLOC_PAGE_NUM_KTHREAD; cpu++) {
+	for (cpu = 0; cpu < nr_tasks; cpu++) {
 		work = &alloc_kthread_array[cpu];
+		work->ret = 0;
 		complete(&work->start);
-		i++;
-		if (i == cpus) {
-			pr_debug("sched work to %d cpu\n", i);
-			break;
-		}
 	}
 	local_irq_restore(flags);
 
-	for (cpu = 0; cpu < ALLOC_PAGE_NUM_KTHREAD; cpu++) {
+	for (cpu = 0; cpu < nr_tasks; cpu++) {
 		work = &alloc_kthread_array[cpu];
 		wait_for_completion(&work->end);
 		if (work->ret) {
