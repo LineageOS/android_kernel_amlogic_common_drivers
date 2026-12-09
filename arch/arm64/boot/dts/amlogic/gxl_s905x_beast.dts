@@ -460,3 +460,16 @@
 	tbl = <&clk125_cfg &clk285_cfg &clk400_cfg
 	       &clk500_cfg &clk500_cfg &clk500_cfg &clk500_cfg>;
 };
+
+/* Give 4K60 playback headroom: run the thermal trips 5C above the GXL defaults */
+&soc_switch_on {
+	temperature = <75000>;
+};
+
+&soc_control {
+	temperature = <85000>;
+};
+
+&soc_hot {
+	temperature = <90000>;
+};
