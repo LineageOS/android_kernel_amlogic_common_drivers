@@ -72,8 +72,23 @@ static int cpucore_set_cur_state(struct thermal_cooling_device *cdev,
 	if (WARN_ON(state > cpucore_dev->cpunum))
 		return -EINVAL;
 
-	switch (cpucore_dev->mode) {
-	case CPU_PLUG:
+	/* Move one CPU at a time towards the target */
+	if (cpucore_dev->setstep < cpucore_dev->target) {
+		for (i = 0; i < cpucore_dev->cluster_num; i++) {
+			if (!cpumask_weight(cpucore_dev->online[i]))
+				continue;
+			cpu = cpumask_any_and(cpucore_dev->online[i], cpu_online_mask);
+			if (cpu >= nr_cpu_ids)
+				continue;
+			pr_debug("[%s]offline cpu%d\n", cdev->type, cpu);
+			cpumask_clear_cpu(cpu, &cpucore_dev->pending_up);
+			cpumask_set_cpu(cpu, &cpucore_dev->pending_down);
+			cpumask_set_cpu(cpu, cpucore_dev->offline[i]);
+			cpumask_clear_cpu(cpu, cpucore_dev->online[i]);
+			cpucore_dev->setstep++;
+			break;
+		}
+	} else if (cpucore_dev->setstep > cpucore_dev->target) {
 		for (i = 0; i < cpucore_dev->cluster_num; i++) {
 			if (!cpumask_weight(cpucore_dev->offline[i]))
 				continue;
@@ -83,26 +98,11 @@ static int cpucore_set_cur_state(struct thermal_cooling_device *cdev,
 			cpumask_set_cpu(cpu, &cpucore_dev->pending_up);
 			cpumask_clear_cpu(cpu, cpucore_dev->offline[i]);
 			cpumask_set_cpu(cpu, cpucore_dev->online[i]);
+			cpucore_dev->setstep--;
 			break;
 		}
-		break;
-	case CPU_UNPLUG:
-		for (i = 0; i < cpucore_dev->cluster_num; i++) {
-			if (!cpumask_weight(cpucore_dev->online[i]))
-				continue;
-			cpu = cpumask_any_and(cpucore_dev->online[i], cpu_online_mask);
-			if (cpu == nr_cpu_ids)
-				continue;
-			pr_debug("[%s]offline cpu%d\n", cdev->type, cpu);
-			cpumask_clear_cpu(cpu, &cpucore_dev->pending_up);
-			cpumask_set_cpu(cpu, &cpucore_dev->pending_down);
-			cpumask_set_cpu(cpu, cpucore_dev->offline[i]);
-			cpumask_clear_cpu(cpu, cpucore_dev->online[i]);
-			break;
-		}
-		break;
-	default:
-		break;
+	} else {
+		return 0;
 	}
 
 	/*
@@ -152,13 +152,13 @@ static int calculate_hotstep(struct thermal_instance *instance)
 
 	if (tz->temperature >= (trip_temp + (cpucore_dev->hotstep + 1) * hyst)) {
 		cpucore_dev->hotstep++;
-		cpucore_dev->mode = CPU_UNPLUG;
 		pr_debug("[%s]temp:%d increase,trip:%d,hotstep:%d\n", cdev->type, tz->temperature,
 			trip_temp, cpucore_dev->hotstep);
 	}
-	if (tz->temperature < (trip_temp + cpucore_dev->hotstep * hyst) && cpucore_dev->hotstep) {
+	/* Leave a step only a full hysteresis below where it was entered */
+	if (cpucore_dev->hotstep &&
+	    tz->temperature < (trip_temp + (cpucore_dev->hotstep - 1) * hyst)) {
 		cpucore_dev->hotstep--;
-		cpucore_dev->mode = CPU_PLUG;
 		pr_debug("[%s]temp:%d decrease,trip:%d,hotstep:%d\n", cdev->type, tz->temperature,
 			trip_temp, cpucore_dev->hotstep);
 	}
@@ -181,6 +181,7 @@ static int cpucore_get_requested_power(struct thermal_cooling_device *cdev,
 		*power = (u32)calculate_hotstep(instance);
 		if (*power > instance->upper)
 			*power = instance->upper;
+		((struct cpucore_cooling_device *)cdev->devdata)->target = *power;
 	}
 
 	return 0;
@@ -218,8 +219,8 @@ static int setup_cooling_params(struct cpucore_cooling_device *cdev,
 
 	cdev->cpunum = 0;
 	cdev->hotstep = 0;
+	cdev->target = 0;
 	cdev->setstep = 0;
-	cdev->mode = CPU_MODE_MAX;
 	cdev->cluster_num = of_property_count_u32_elems(child, "cluster_core_num");
 	if (cdev->cluster_num < 1)
 		return -EINVAL;
