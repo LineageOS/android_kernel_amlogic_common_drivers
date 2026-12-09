@@ -860,7 +860,7 @@
 		clock-names = "encp_top_gate",
 			      "encp_int_gate0",
 			      "encp_int_gate1",
-			      "venci_top_gate",
+			      "enci_top_gate",
 			      "enci_int_gate0",
 			      "enci_int_gate1",
 			      "encl_top_gate",
