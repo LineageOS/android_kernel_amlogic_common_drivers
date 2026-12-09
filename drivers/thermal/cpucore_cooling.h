@@ -18,6 +18,7 @@
  *1-->trip+hyst~trip+2*hyst,2-->trip+2*hyst~trip+3*hyst......
  *target: hotstep constrained by the upper limit of the cooling map.
  *setstep: step last set.
+ *hot_trip_only: count the steps from the hot trip instead of the bound trip.
  */
 struct cpucore_cooling_device {
 	int cpunum;
@@ -29,6 +30,7 @@ struct cpucore_cooling_device {
 	int hotstep;
 	int target;
 	int setstep;
+	bool hot_trip_only;
 	struct cpumask pending_up;
 	struct cpumask pending_down;
 	struct work_struct hotplug_work;
