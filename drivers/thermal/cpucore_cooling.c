@@ -134,7 +134,7 @@ static int calculate_hotstep(struct thermal_instance *instance)
 	struct thermal_zone_device *tz;
 	struct thermal_cooling_device *cdev;
 	struct cpucore_cooling_device *cpucore_dev;
-	int hyst = 0, trip_temp;
+	int hyst = 0, trip_temp, i;
 
 	if (!instance)
 		return -EINVAL;
@@ -149,6 +149,21 @@ static int calculate_hotstep(struct thermal_instance *instance)
 
 	tz->ops->get_trip_hyst(tz, instance->trip, &hyst);
 	tz->ops->get_trip_temp(tz, instance->trip, &trip_temp);
+
+	/*
+	 * Leave the passive range to frequency scaling and hotplug only
+	 * from the hot trip, as the 4.9 driver did.
+	 */
+	for (i = 0; i < tz->num_trips; i++) {
+		enum thermal_trip_type type;
+		int temp;
+
+		if (tz->ops->get_trip_type(tz, i, &type) || type != THERMAL_TRIP_HOT)
+			continue;
+		if (!tz->ops->get_trip_temp(tz, i, &temp) && temp > trip_temp)
+			trip_temp = temp;
+		break;
+	}
 
 	if (tz->temperature >= (trip_temp + (cpucore_dev->hotstep + 1) * hyst)) {
 		cpucore_dev->hotstep++;
