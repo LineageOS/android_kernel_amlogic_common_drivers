@@ -9,12 +9,6 @@
 #include <linux/thermal.h>
 #include <linux/cpumask.h>
 
-enum hotplug_mode {
-	CPU_PLUG,
-	CPU_UNPLUG,
-	CPU_MODE_MAX
-};
-
 /*cpunum: cpu number which coolingdevice can plug&unplug most.
  *cluster_num: clusters which coolingdevice can work on.
  *cluster_core_num: number of cores which coolingdevice can plug&unplug.
@@ -22,6 +16,7 @@ enum hotplug_mode {
  *offline: cpumask of coolingdevice can plug back, set when unplug, clear when plug.
  *hotstep: cpu number which need to offline for current temperature:0-->trip~trip+hyst,
  *1-->trip+hyst~trip+2*hyst,2-->trip+2*hyst~trip+3*hyst......
+ *target: hotstep constrained by the upper limit of the cooling map.
  *setstep: step last set.
  */
 struct cpucore_cooling_device {
@@ -30,9 +25,9 @@ struct cpucore_cooling_device {
 	int *cluster_core_num;
 	cpumask_var_t *online;
 	cpumask_var_t *offline;
-	int mode; /*plug or unplug*/
 	struct thermal_cooling_device *cool_dev;
 	int hotstep;
+	int target;
 	int setstep;
 	struct cpumask pending_up;
 	struct cpumask pending_down;
