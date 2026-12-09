@@ -5827,6 +5827,9 @@ static int __init osd_probe(struct platform_device *pdev)
 		prop_idx = of_read_ulong(prop, 1);
 	osd_set_pxp_mode(prop_idx);
 
+	osd_hw.close_req_fds = of_property_read_bool(pdev->dev.of_node,
+						    "close_req_fds");
+
 	prop = of_get_property(pdev->dev.of_node, "ddr_urgent", NULL);
 	if (prop) {
 		prop_idx = of_read_ulong(prop, 1);

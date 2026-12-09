@@ -2999,6 +2999,16 @@ static int out_fence_create(u32 output_index, int *release_fence_fd)
 	return out_fence_fd;
 }
 
+/*
+ * Older HWCs hand the in fence and buffer fds over with the sync request and
+ * expect the driver to close them, as the 4.9 driver did.
+ */
+static void osd_close_req_fd(int fd)
+{
+	if (osd_hw.close_req_fds && fd >= 0)
+		close_fd(fd);
+}
+
 int osd_sync_request(u32 index, u32 yres, struct fb_sync_request_s *request)
 {
 	int out_fence_fd = -1;
@@ -3056,8 +3066,7 @@ int osd_sync_request(u32 index, u32 yres, struct fb_sync_request_s *request)
 	mutex_unlock(&post_fence_list_lock[output_index]);
 	kthread_queue_work(&buffer_toggle_worker[output_index],
 			   &buffer_toggle_work[output_index]);
-	//if (in_fence_fd >= 0)
-		//close_fd(in_fence_fd);
+	osd_close_req_fd(in_fence_fd);
 	return  out_fence_fd;
 }
 
@@ -3118,8 +3127,7 @@ static int sync_render_single_fence(u32 index, u32 yres,
 	kthread_queue_work(&buffer_toggle_worker[output_index],
 			   &buffer_toggle_work[output_index]);
 	request->out_fen_fd = out_fence_fd;
-	//if (request->in_fen_fd >= 0)
-		//close_fd(request->in_fen_fd);
+	osd_close_req_fd(request->in_fen_fd);
 	return out_fence_fd;
 }
 
@@ -3190,10 +3198,8 @@ static int sync_render_layers_fence(u32 index, u32 yres,
 		    fence_map->layer_map[index].in_fd,
 		    fence_map->layer_map[index].out_fd);
 	request->out_fen_fd = out_fence_fd;
-//	if (in_fence_fd >= 0)
-//		close_fd(in_fence_fd);
-//	if (request->shared_fd >= 0)
-//		close_fd(request->shared_fd);
+	osd_close_req_fd(in_fence_fd);
+	osd_close_req_fd(request->shared_fd);
 	return out_fence_fd;
 }
 
@@ -17018,3 +17024,5 @@ void osd_page_flip(struct osd_plane_map_s *plane_map)
 		}
 	}
 }
+
+MODULE_IMPORT_NS(ANDROID_GKI_VFS_EXPORT_ONLY);
