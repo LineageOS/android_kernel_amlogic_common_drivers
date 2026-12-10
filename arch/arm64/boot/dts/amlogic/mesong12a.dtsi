@@ -1564,6 +1564,9 @@
 			cooling_devices {
 				cpucore_cool_cluster0 {
 					cluster_id = <0>;
+					/* Never unplug the boot CPU */
+					cluster_core_num = <3>;
+					cluster_cores = <1 2 3>;
 					node_name = "cpucore_cool0";
 					device_type = "cpucore";
 				};
