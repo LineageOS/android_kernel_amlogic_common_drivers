@@ -169,7 +169,7 @@
 
 		sys {
 			active-low;
-			label = "pwmled";
+			label = "white:status";
 			max-brightness = <255>;
 			pwms = <&pwm_AO_ab 0 50000 0>;
 		};
