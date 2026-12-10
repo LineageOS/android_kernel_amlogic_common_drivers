@@ -60,6 +60,7 @@
 			reg = <0x0 0x0>;
 			enable-method = "psci";
 			cpu-idle-states = <&CPU_SLEEP_0>;
+			dynamic-power-coefficient = <115>;
 			clocks = <&clkc CLKID_CPU_CLK>,
 				<&clkc CLKID_CPU_CLK_DYN>,
 				<&clkc CLKID_SYS_PLL>;
@@ -79,6 +80,7 @@
 			reg = <0x0 0x1>;
 			enable-method = "psci";
 			cpu-idle-states = <&CPU_SLEEP_0>;
+			dynamic-power-coefficient = <115>;
 			//clocks = <&clkc CLKID_CPU_CLK>,
 			//	<&clkc CLKID_CPU_FCLK_P>,
 			//	<&clkc CLKID_SYS_PLL>;
@@ -97,6 +99,7 @@
 			reg = <0x0 0x2>;
 			enable-method = "psci";
 			cpu-idle-states = <&CPU_SLEEP_0>;
+			dynamic-power-coefficient = <115>;
 			//clocks = <&clkc CLKID_CPU_CLK>,
 			//	<&clkc CLKID_CPU_FCLK_P>,
 			//	<&clkc CLKID_SYS_PLL>;
@@ -115,6 +118,7 @@
 			reg = <0x0 0x3>;
 			enable-method = "psci";
 			cpu-idle-states = <&CPU_SLEEP_0>;
+			dynamic-power-coefficient = <115>;
 			//clocks = <&clkc CLKID_CPU_CLK>,
 			//	<&clkc CLKID_CPU_FCLK_P>,
 			//	<&clkc CLKID_SYS_PLL>;
