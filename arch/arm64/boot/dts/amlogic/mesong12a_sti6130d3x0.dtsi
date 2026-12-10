@@ -154,6 +154,7 @@
 
 	timer_bc {
 		compatible = "arm, meson-bc-timer";
+		status = "disabled";
 		reg=   <0x0 0xffd0f190 0x0 0x4 0x0 0xffd0f194 0x0 0x4>;
 		timer_name = "Meson TimerF";
 		clockevent-rating=<300>;
