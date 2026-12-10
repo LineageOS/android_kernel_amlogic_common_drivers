@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7486b166_c29c5266",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3917
+      },
+      "writtenOn": "2026-12-10T21:58:04Z",
+      "side": 1,
+      "message": "There is no real reason right now to do this, but rather drop this entirely. See 518983 and https://lkml.iu.edu/hypermail/linux/kernel/2503.1/10292.html",
+      "revId": "9256a57662e51fb914ec048073a059635dc64894",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
