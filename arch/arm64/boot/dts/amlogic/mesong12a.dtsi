@@ -1562,11 +1562,6 @@
 			compatible = "amlogic, meson-cooldev";
 			device_name = "mcooldev";
 			cooling_devices {
-				cpucore_cool_cluster0 {
-					cluster_id = <0>;
-					node_name = "cpucore_cool0";
-					device_type = "cpucore";
-				};
 				gpufreq_cool {
 					dyn_coeff = <358>;
 					node_name = "bifrost";
@@ -1576,9 +1571,6 @@
 					node_name = "gpucore_cool0";
 					device_type = "gpucore";
 				};
-			};
-			cpucore_cool0:cpucore_cool0 {
-				#cooling-cells = <2>; /* min followed by max */
 			};
 			gpucore_cool0:gpucore_cool0 {
 				#cooling-cells = <2>; /* min followed by max */
@@ -1619,11 +1611,6 @@
 				cpufreq_cooling_map {
 					trip = <&pcontrol>;
 					cooling-device = <&CPU0 0 6>;
-					contribution = <1024>;
-				};
-				cpucore_cooling_map {
-					trip = <&pcontrol>;
-					cooling-device = <&cpucore_cool0 0 1>;
 					contribution = <1024>;
 				};
 				gpufreq_cooling_map {
