@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6335ca7d_7cc0ba8e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3917
+      },
+      "writtenOn": "2026-12-11T15:55:22Z",
+      "side": 1,
+      "message": "Or swap the dtb accordingly but then it goes out of sync with venbor dtb",
+      "revId": "c603d0198632a97427b64ef8543752ddc564863c",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
