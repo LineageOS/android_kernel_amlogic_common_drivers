@@ -194,13 +194,18 @@ static int sk9822_probe(struct platform_device *pdev)
 		return dev_err_probe(dev, -EINVAL, "unsupported led_num %u\n",
 				     chip->num_leds);
 
-	chip->data = sk9822_get_gpio(dev, "dat_pin");
-	if (IS_ERR(chip->data))
-		return PTR_ERR(chip->data);
-
-	chip->clock = sk9822_get_gpio(dev, "clk_pin");
+	/*
+	 * The vendor device tree has the two names the wrong way round: the
+	 * LED clock is wired to "dat_pin" and the data to "clk_pin". The vendor
+	 * driver swaps them as well.
+	 */
+	chip->clock = sk9822_get_gpio(dev, "dat_pin");
 	if (IS_ERR(chip->clock))
 		return PTR_ERR(chip->clock);
+
+	chip->data = sk9822_get_gpio(dev, "clk_pin");
+	if (IS_ERR(chip->data))
+		return PTR_ERR(chip->data);
 
 	/*
 	 * Start with every LED off at zero brightness. Like the vendor driver,
