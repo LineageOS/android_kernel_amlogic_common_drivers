@@ -16,6 +16,23 @@
       "message": "Assisted-by: LLM",
       "revId": "cbb795483807b286c50cd2d1a87d2d1a4f3c120e",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fca3c38e_5a884b26",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 31282
+      },
+      "writtenOn": "2026-12-12T23:22:09Z",
+      "side": 1,
+      "message": "Actually it\u0027s just copy paste from another dtses, so not sure if that\u0027s required to name as Assisted by LLM tho, but yeah text is by it",
+      "revId": "cbb795483807b286c50cd2d1a87d2d1a4f3c120e",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }
