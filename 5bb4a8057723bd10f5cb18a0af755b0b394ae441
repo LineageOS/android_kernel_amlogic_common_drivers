@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7ba050d4_a61ca2ec",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3917
+      },
+      "writtenOn": "2026-12-12T15:47:01Z",
+      "side": 1,
+      "message": "Seems indeed harmless on nicepool (wifi, sdcard, debug uart card) still work",
+      "revId": "5bb4a8057723bd10f5cb18a0af755b0b394ae441",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}
