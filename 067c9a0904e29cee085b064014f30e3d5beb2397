@@ -1,5 +1,23 @@
 {
-  "comments": [],
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c34f850c_06094b2f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3917
+      },
+      "writtenOn": "2026-12-17T18:28:01Z",
+      "side": 1,
+      "message": "Let\u0027s test this in the wild. Those issues are really hard to track down, but there is a big chance that it fixes: issues #1387, #1384, #1335",
+      "revId": "067c9a0904e29cee085b064014f30e3d5beb2397",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ],
   "submitRequirementResults": [
     {
       "submitRequirement": {
